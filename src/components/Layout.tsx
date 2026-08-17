@@ -53,9 +53,8 @@ export function Rodape() {
   return (
     <footer className="mt-16 border-t border-border bg-secondary/60">
       <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">
-        <div className="inline-flex rounded-md bg-[#0b0b0b] px-3 py-2">
-          <img src={logo.url} alt="Bigioni" className="h-10 w-auto" />
-        </div>
+        <img src={logoEscuro.url} alt="Bigioni" className="h-8 w-auto" />
+
         <p className="mt-4 font-medium text-foreground">{EMPRESA.razaoSocial}</p>
         <p className="tabular mt-1">CNPJ {EMPRESA.cnpj}</p>
         <p className="mt-1">{EMPRESA.endereco}</p>
