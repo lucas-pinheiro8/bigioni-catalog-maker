@@ -10,11 +10,41 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as PedidoIndexRouteImport } from './routes/pedido.index'
+import { Route as PedidoConfirmacaoRouteImport } from './routes/pedido.confirmacao'
+import { Route as PedidoDadosRouteImport } from './routes/pedido.dados'
+import { Route as ProdutoReferenciaRouteImport } from './routes/produto.$referencia'
 import { Route as ApiPublicFotoSplatRouteImport } from './routes/api/public/foto/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoIndexRoute = PedidoIndexRouteImport.update({
+  id: '/pedido/',
+  path: '/pedido/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoConfirmacaoRoute = PedidoConfirmacaoRouteImport.update({
+  id: '/pedido/confirmacao',
+  path: '/pedido/confirmacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoDadosRoute = PedidoDadosRouteImport.update({
+  id: '/pedido/dados',
+  path: '/pedido/dados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdutoReferenciaRoute = ProdutoReferenciaRouteImport.update({
+  id: '/produto/$referencia',
+  path: '/produto/$referencia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFotoSplatRoute = ApiPublicFotoSplatRouteImport.update({
@@ -25,27 +55,69 @@ const ApiPublicFotoSplatRoute = ApiPublicFotoSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
+  '/pedido/dados': typeof PedidoDadosRoute
+  '/produto/$referencia': typeof ProdutoReferenciaRoute
+  '/pedido/': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
+  '/pedido/dados': typeof PedidoDadosRoute
+  '/produto/$referencia': typeof ProdutoReferenciaRoute
+  '/pedido': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
+  '/pedido/dados': typeof PedidoDadosRoute
+  '/produto/$referencia': typeof ProdutoReferenciaRoute
+  '/pedido/': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/foto/$'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/pedido/confirmacao'
+    | '/pedido/dados'
+    | '/produto/$referencia'
+    | '/pedido/'
+    | '/api/public/foto/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/foto/$'
-  id: '__root__' | '/' | '/api/public/foto/$'
+  to:
+    | '/'
+    | '/admin'
+    | '/pedido/confirmacao'
+    | '/pedido/dados'
+    | '/produto/$referencia'
+    | '/pedido'
+    | '/api/public/foto/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/pedido/confirmacao'
+    | '/pedido/dados'
+    | '/produto/$referencia'
+    | '/pedido/'
+    | '/api/public/foto/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  PedidoConfirmacaoRoute: typeof PedidoConfirmacaoRoute
+  PedidoDadosRoute: typeof PedidoDadosRoute
+  ProdutoReferenciaRoute: typeof ProdutoReferenciaRoute
+  PedidoIndexRoute: typeof PedidoIndexRoute
   ApiPublicFotoSplatRoute: typeof ApiPublicFotoSplatRoute
 }
 
@@ -56,6 +128,41 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/': {
+      id: '/pedido/'
+      path: '/pedido'
+      fullPath: '/pedido/'
+      preLoaderRoute: typeof PedidoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/confirmacao': {
+      id: '/pedido/confirmacao'
+      path: '/pedido/confirmacao'
+      fullPath: '/pedido/confirmacao'
+      preLoaderRoute: typeof PedidoConfirmacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/dados': {
+      id: '/pedido/dados'
+      path: '/pedido/dados'
+      fullPath: '/pedido/dados'
+      preLoaderRoute: typeof PedidoDadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produto/$referencia': {
+      id: '/produto/$referencia'
+      path: '/produto/$referencia'
+      fullPath: '/produto/$referencia'
+      preLoaderRoute: typeof ProdutoReferenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/foto/$': {
@@ -70,6 +177,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  PedidoConfirmacaoRoute: PedidoConfirmacaoRoute,
+  PedidoDadosRoute: PedidoDadosRoute,
+  ProdutoReferenciaRoute: ProdutoReferenciaRoute,
+  PedidoIndexRoute: PedidoIndexRoute,
   ApiPublicFotoSplatRoute: ApiPublicFotoSplatRoute,
 }
 export const routeTree = rootRouteImport
