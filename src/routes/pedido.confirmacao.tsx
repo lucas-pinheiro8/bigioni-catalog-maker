@@ -109,7 +109,8 @@ function ConfirmacaoPage() {
           <li className="rounded-xl border border-border bg-card p-5">
             <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">Passo 3</p>
             <h2 className="mt-1 font-serif text-xl text-foreground">Envie ao comercial</h2>
-            <Button asChild disabled={!baixado} className="mt-4">
+            {/* Link direto: abre o WhatsApp na hora, sem depender da geração do PDF */}
+            <Button asChild className="mt-4">
               <a
                 href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MENSAGEM)}`}
                 target="_blank"
@@ -120,8 +121,11 @@ function ConfirmacaoPage() {
               </a>
             </Button>
             {!baixado ? (
-              <p className="mt-3 text-sm text-muted-foreground">Baixe o PDF primeiro para liberar o envio.</p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Lembre-se de baixar o PDF no passo 1 antes de enviar.
+              </p>
             ) : null}
+
           </li>
         </ol>
 
