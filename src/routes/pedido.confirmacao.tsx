@@ -7,8 +7,10 @@ import { moeda } from "@/lib/formato";
 import { gerarPdfPedido, nomeArquivoPedido } from "@/lib/pdf-pedido";
 import { usePedido } from "@/lib/pedido-store";
 
-const WHATSAPP = "5516999999049";
+import { WHATSAPP_COMERCIAL as WHATSAPP } from "@/lib/empresa";
+
 const MENSAGEM = "Olá, segue em anexo meu pedido em PDF.";
+
 
 export const Route = createFileRoute("/pedido/confirmacao")({
   head: () => ({

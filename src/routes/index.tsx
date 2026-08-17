@@ -66,6 +66,8 @@ function CatalogoPage() {
   return (
     <Pagina>
       <section className="mx-auto max-w-6xl px-4 py-8">
+        <h1 className="sr-only">Catálogo de atacado Bigioni</h1>
+
 
         <div className="flex flex-col gap-4">
           <div className="relative">
