@@ -13,14 +13,15 @@ Site público de catálogo atacadista de calçados de couro, sem login para o lo
 
 ## PDF do pedido
 
-Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em mobile — sem depender de impressão do navegador):
+Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em mobile — sem depender de impressão do navegador), reproduzindo o layout da folha de pedido enviada:
 
-- Cabeçalho com a logo da Bigioni (envie o arquivo; até lá uso um lockup tipográfico provisório).
-- Dados do comprador preenchidos no formulário.
-- Tabela com uma linha por produto+cor: referência, couro, cor, solado, colunas de tamanho com as quantidades, total de pares, preço unitário, total da linha.
-- Campos em branco para Atendimento, Volumes, Nota e Entrega.
-- Observações e instruções de caixa própria.
-- Rodapé com total geral de pares e valor.
+- Cabeçalho: bloco da logo Bigioni à esquerda e, à direita, os dados do comprador (razão social, CNPJ, IE, endereço, nº, bairro, cidade/UF, CEP, e-mail).
+- Tabela com uma linha por produto+cor: REFERÊNCIA, COURO, COR, SOLADO, colunas de tamanho 35–45 com as quantidades, TOTAL PRS, PREÇO, TOTAL.
+- Linhas em branco no fim da tabela, como na folha original.
+- Linha de "Caixa marca do cliente" quando a opção estiver marcada.
+- Bloco inferior com DATA DO PEDIDO preenchida e ATENDIMENTO, VOLUMES, NOTA e ENTREGA em branco para o comercial preencher à mão.
+- Rodapé com TOTAL PRS e TOTAL VALOR.
+
 
 WhatsApp: link `wa.me/5516999999049` com mensagem curta de aviso (ex: "Olá, segue em anexo meu pedido em PDF."); a tela de confirmação reforça visualmente antes do clique que o cliente deve anexar o PDF baixado à conversa.
 
@@ -41,6 +42,8 @@ Paleta terrosa (marrom couro, caramelo, preto suave) sobre fundo neutro claro (b
 - CEP via ViaCEP (`viacep.com.br`), gratuita e sem chave.
 - Sem checkout, sem frete, sem login de cliente, sem cupons, sem avaliações.
 
-## Fora do escopo desta etapa
+## Logo e fotos
 
-Logo definitiva (substituo assim que você enviar o arquivo) e produtos reais — cadastro pelo painel admin; incluo alguns produtos de exemplo para o catálogo não abrir vazio.
+- A logo enviada (marca "d" + BIGIONI) vai para o CDN do projeto e é usada em alta nitidez no cabeçalho do site e no PDF (versão em bloco escuro no PDF, como na folha original).
+- Catálogo inicial com produtos de exemplo (referências, couro, solado e preços no estilo da folha: Braga Inj, Turim, Vicenza, Oregon, Lorenzo) e fotos de sapatos sociais de couro obtidas de bancos de imagem livres, escolhidas para bater com a descrição de cada cor — preto, whisky e mouro cada um com sua própria foto. Você troca tudo pelo painel admin quando tiver as fotos reais.
+
