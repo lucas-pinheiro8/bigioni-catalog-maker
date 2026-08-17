@@ -42,6 +42,8 @@ Paleta terrosa (marrom couro, caramelo, preto suave) sobre fundo neutro claro (b
 - CEP via ViaCEP (`viacep.com.br`), gratuita e sem chave.
 - Sem checkout, sem frete, sem login de cliente, sem cupons, sem avaliações.
 
-## Fora do escopo desta etapa
+## Logo e fotos
 
-Logo definitiva (substituo assim que você enviar o arquivo) e produtos reais — cadastro pelo painel admin; incluo alguns produtos de exemplo para o catálogo não abrir vazio.
+- A logo enviada (marca "d" + BIGIONI) vai para o CDN do projeto e é usada em alta nitidez no cabeçalho do site e no PDF (versão em bloco escuro no PDF, como na folha original).
+- Catálogo inicial com produtos de exemplo (referências, couro, solado e preços no estilo da folha: Braga Inj, Turim, Vicenza, Oregon, Lorenzo) e fotos de sapatos sociais de couro obtidas de bancos de imagem livres, escolhidas para bater com a descrição de cada cor — preto, whisky e mouro cada um com sua própria foto. Você troca tudo pelo painel admin quando tiver as fotos reais.
+
