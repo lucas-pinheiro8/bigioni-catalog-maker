@@ -22,7 +22,7 @@ Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em 
 - Observações e instruções de caixa própria.
 - Rodapé com total geral de pares e valor.
 
-WhatsApp: link `wa.me/5516999999049` com resumo do pedido em texto pronto.
+WhatsApp: link `wa.me/5516999999049` com mensagem curta de aviso (ex: "Olá, segue em anexo meu pedido em PDF."); a tela de confirmação reforça visualmente antes do clique que o cliente deve anexar o PDF baixado à conversa.
 
 ## Painel administrativo
 
