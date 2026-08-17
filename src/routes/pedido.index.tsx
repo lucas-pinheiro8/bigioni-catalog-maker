@@ -9,7 +9,7 @@ import { moeda } from "@/lib/formato";
 import { usePedido } from "@/lib/pedido-store";
 import { totalParesItem, totalValorItem } from "@/lib/tipos";
 
-export const Route = createFileRoute("/pedido")({
+export const Route = createFileRoute("/pedido/")({
   head: () => ({
     meta: [
       { title: "Meu pedido — Bigioni Atacado" },
