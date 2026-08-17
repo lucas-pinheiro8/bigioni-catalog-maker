@@ -235,7 +235,6 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
             key={produto.id}
             className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
           >
-            {produto.cores[0]?.fotos[0］?.url ? null : null}
             <div className="min-w-0 flex-1">
               <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">
                 Ref. {produto.referencia} {produto.ativo ? "" : "· inativo"}
