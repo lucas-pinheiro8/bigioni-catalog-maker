@@ -32,8 +32,8 @@ const CATEGORIAS = [
   { valor: "todos", rotulo: "Todos" },
   { valor: "masculino", rotulo: "Masculino" },
   { valor: "feminino", rotulo: "Feminino" },
-  { valor: "infantil", rotulo: "Infantil" },
 ];
+
 
 function CatalogoPage() {
   const [busca, setBusca] = useState("");
@@ -65,22 +65,8 @@ function CatalogoPage() {
 
   return (
     <Pagina>
-      <section className="border-b border-border bg-secondary/40">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            Franca / SP · desde a matéria-prima ao acabamento
-          </p>
-          <h1 className="mt-3 max-w-2xl font-serif text-3xl leading-tight text-foreground sm:text-5xl">
-            Calçados de couro legítimo para o seu ponto de venda
-          </h1>
-          <p className="mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-            Catálogo de atacado exclusivo para lojistas. Escolha os modelos, monte a grade de
-            tamanhos e gere o pedido em PDF para enviar ao nosso comercial.
-          </p>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-6xl px-4 py-8">
+
         <div className="flex flex-col gap-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
