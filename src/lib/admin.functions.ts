@@ -86,10 +86,10 @@ export const salvarProduto = createServerFn({ method: "POST" })
         if (foto.dataUrl) {
           const casamento = /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(foto.dataUrl);
           if (!casamento) throw new Error("Formato de imagem inválido.");
-          const tipo = casamento[1];
-          const bytes = Uint8Array.from(atob(casamento[2]), (c) => c.charCodeAt(0));
+          const tipo = casamento[1] ?? "image/jpeg";
+          const bytes = Uint8Array.from(atob(casamento[2] ?? ""), (c) => c.charCodeAt(0));
           if (bytes.byteLength > 5 * 1024 * 1024) throw new Error("Imagem maior que 5 MB.");
-          const extensao = tipo.split("/")[1].replace("jpeg", "jpg");
+          const extensao = (tipo.split("/")[1] ?? "jpg").replace("jpeg", "jpg");
           const caminho = `${produtoId}/${crypto.randomUUID()}.${extensao}`;
           const { error: erroUpload } = await supabaseAdmin.storage
             .from("produtos")
