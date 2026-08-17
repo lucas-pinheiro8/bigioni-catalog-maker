@@ -13,14 +13,15 @@ Site público de catálogo atacadista de calçados de couro, sem login para o lo
 
 ## PDF do pedido
 
-Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em mobile — sem depender de impressão do navegador):
+Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em mobile — sem depender de impressão do navegador), reproduzindo o layout da folha de pedido enviada:
 
-- Cabeçalho com a logo da Bigioni (envie o arquivo; até lá uso um lockup tipográfico provisório).
-- Dados do comprador preenchidos no formulário.
-- Tabela com uma linha por produto+cor: referência, couro, cor, solado, colunas de tamanho com as quantidades, total de pares, preço unitário, total da linha.
-- Campos em branco para Atendimento, Volumes, Nota e Entrega.
-- Observações e instruções de caixa própria.
-- Rodapé com total geral de pares e valor.
+- Cabeçalho: bloco da logo Bigioni à esquerda e, à direita, os dados do comprador (razão social, CNPJ, IE, endereço, nº, bairro, cidade/UF, CEP, e-mail).
+- Tabela com uma linha por produto+cor: REFERÊNCIA, COURO, COR, SOLADO, colunas de tamanho 35–45 com as quantidades, TOTAL PRS, PREÇO, TOTAL.
+- Linhas em branco no fim da tabela, como na folha original.
+- Linha de "Caixa marca do cliente" quando a opção estiver marcada.
+- Bloco inferior com DATA DO PEDIDO preenchida e ATENDIMENTO, VOLUMES, NOTA e ENTREGA em branco para o comercial preencher à mão.
+- Rodapé com TOTAL PRS e TOTAL VALOR.
+
 
 WhatsApp: link `wa.me/5516999999049` com mensagem curta de aviso (ex: "Olá, segue em anexo meu pedido em PDF."); a tela de confirmação reforça visualmente antes do clique que o cliente deve anexar o PDF baixado à conversa.
 
