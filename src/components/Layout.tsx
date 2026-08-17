@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import type { ReactNode } from "react";
 import logo from "@/assets/logo-bigioni.webp.asset.json";
+import { EMPRESA } from "@/lib/empresa";
 import { usePedido } from "@/lib/pedido-store";
+
 
 export function Cabecalho() {
   const { totalPares } = usePedido();
@@ -11,9 +13,10 @@ export function Cabecalho() {
     <header className="sticky top-0 z-40 bg-[#0b0b0b] text-[#f3ece2] shadow-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="flex items-center gap-3">
-          <img src={logo.url} alt="Bigioni — calçados de couro" className="h-9 w-auto sm:h-11" />
+          <img src={logo.url} alt="Bigioni — calçados de couro" className="h-14 w-auto sm:h-20" />
           <span className="sr-only">Bigioni</span>
         </Link>
+
 
         <div className="flex items-center gap-1 sm:gap-3">
           <Link
@@ -43,10 +46,14 @@ export function Rodape() {
   return (
     <footer className="mt-16 border-t border-border bg-secondary/60">
       <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">
-        <p className="font-serif text-lg text-foreground">Bigioni</p>
-        <p className="mt-1">Fábrica de calçados de couro — Franca / SP</p>
-        <p className="mt-4 text-xs">
-          Catálogo exclusivo para lojistas. Pedidos enviados por WhatsApp ao setor comercial.
+        <div className="inline-flex rounded-md bg-[#0b0b0b] px-3 py-2">
+          <img src={logo.url} alt="Bigioni" className="h-10 w-auto" />
+        </div>
+        <p className="mt-4 font-medium text-foreground">{EMPRESA.razaoSocial}</p>
+        <p className="tabular mt-1">CNPJ {EMPRESA.cnpj}</p>
+        <p className="mt-1">{EMPRESA.endereco}</p>
+        <p>
+          {EMPRESA.cidade} · {EMPRESA.cep}
         </p>
         <Link to="/admin" className="mt-4 inline-block text-xs underline-offset-4 hover:underline">
           Área administrativa
@@ -55,6 +62,7 @@ export function Rodape() {
     </footer>
   );
 }
+
 
 export function Pagina({ children }: { children: ReactNode }) {
   return (
