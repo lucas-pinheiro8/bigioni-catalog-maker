@@ -5,7 +5,6 @@ import type { Produto } from "@/lib/tipos";
 const ROTULO_CATEGORIA: Record<string, string> = {
   masculino: "Masculino",
   feminino: "Feminino",
-  infantil: "Infantil",
 };
 
 export function ProdutoCard({ produto, pares }: { produto: Produto; pares: number }) {

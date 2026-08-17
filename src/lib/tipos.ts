@@ -1,4 +1,4 @@
-export type Categoria = "masculino" | "feminino" | "infantil";
+export type Categoria = "masculino" | "feminino";
 
 export interface FotoCor {
   id: string;

@@ -322,7 +322,6 @@ function Formulario({
           >
             <option value="masculino">Masculino</option>
             <option value="feminino">Feminino</option>
-            <option value="infantil">Infantil</option>
           </select>
         </div>
         <div>
