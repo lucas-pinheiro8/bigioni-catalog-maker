@@ -14,7 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      produto_cores: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+          produto_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome: string
+          ordem?: number
+          produto_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          produto_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produto_cores_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produto_fotos: {
+        Row: {
+          cor_id: string
+          created_at: string
+          id: string
+          ordem: number
+          url: string
+        }
+        Insert: {
+          cor_id: string
+          created_at?: string
+          id?: string
+          ordem?: number
+          url: string
+        }
+        Update: {
+          cor_id?: string
+          created_at?: string
+          id?: string
+          ordem?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produto_fotos_cor_id_fkey"
+            columns: ["cor_id"]
+            isOneToOne: false
+            referencedRelation: "produto_cores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produtos: {
+        Row: {
+          ativo: boolean
+          categoria: string
+          couro: string
+          created_at: string
+          id: string
+          nome: string
+          preco: number
+          referencia: string
+          solado: string
+          tamanho_max: number
+          tamanho_min: number
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          categoria?: string
+          couro?: string
+          created_at?: string
+          id?: string
+          nome: string
+          preco?: number
+          referencia: string
+          solado?: string
+          tamanho_max?: number
+          tamanho_min?: number
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          categoria?: string
+          couro?: string
+          created_at?: string
+          id?: string
+          nome?: string
+          preco?: number
+          referencia?: string
+          solado?: string
+          tamanho_max?: number
+          tamanho_min?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
