@@ -50,9 +50,9 @@ function DadosPage() {
     OBRIGATORIOS.forEach((chave) => {
       if (!cliente[chave].trim()) novos[chave] = "Campo obrigatório.";
     });
-    if (cliente.cnpj.trim() && !cnpjValido(cliente.cnpj)) novos.cnpj = "CNPJ inválido.";
+    if (cliente.cnpj.trim() && !cnpjValido(cliente.cnpj)) novos["cnpj"] = "CNPJ inválido.";
     if (cliente.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cliente.email)) {
-      novos.email = "E-mail inválido.";
+      novos["email"] = "E-mail inválido.";
     }
     setErros(novos);
     if (Object.keys(novos).length === 0) navigate({ to: "/pedido/confirmacao" });
@@ -85,14 +85,14 @@ function DadosPage() {
             id="razaoSocial"
             rotulo="Razão social / nome da loja"
             valor={cliente.razaoSocial}
-            erro={erros.razaoSocial}
+            erro={erros["razaoSocial"]}
             onChange={(v) => campo("razaoSocial", v)}
           />
           <Campo
             id="cnpj"
             rotulo="CNPJ"
             valor={cliente.cnpj}
-            erro={erros.cnpj}
+            erro={erros["cnpj"]}
             onChange={(v) => campo("cnpj", mascaraCnpj(v))}
           />
           <Campo
@@ -106,14 +106,14 @@ function DadosPage() {
             rotulo="E-mail"
             tipo="email"
             valor={cliente.email}
-            erro={erros.email}
+            erro={erros["email"]}
             onChange={(v) => campo("email", v)}
           />
           <Campo
             id="telefone"
             rotulo="Telefone / WhatsApp"
             valor={cliente.telefone}
-            erro={erros.telefone}
+            erro={erros["telefone"]}
             onChange={(v) => campo("telefone", mascaraTelefone(v))}
           />
           <Campo
@@ -126,7 +126,7 @@ function DadosPage() {
             id="endereco"
             rotulo="Endereço"
             valor={cliente.endereco}
-            erro={erros.endereco}
+            erro={erros["endereco"]}
             onChange={(v) => campo("endereco", v)}
           />
           <Campo id="numero" rotulo="Número" valor={cliente.numero} onChange={(v) => campo("numero", v)} />
@@ -135,14 +135,14 @@ function DadosPage() {
             id="cidade"
             rotulo="Cidade"
             valor={cliente.cidade}
-            erro={erros.cidade}
+            erro={erros["cidade"]}
             onChange={(v) => campo("cidade", v)}
           />
           <Campo
             id="uf"
             rotulo="UF"
             valor={cliente.uf}
-            erro={erros.uf}
+            erro={erros["uf"]}
             onChange={(v) => campo("uf", v.toUpperCase().slice(0, 2))}
           />
 
@@ -188,9 +188,9 @@ function Campo({
   rotulo: string;
   valor: string;
   onChange: (valor: string) => void;
-  erro?: string;
-  tipo?: string;
-  className?: string;
+  erro?: string | undefined;
+  tipo?: string | undefined;
+  className?: string | undefined;
 }) {
   return (
     <div className={className}>
