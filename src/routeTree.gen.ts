@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PedidoIndexRouteImport } from './routes/pedido.index'
 import { Route as PedidoConfirmacaoRouteImport } from './routes/pedido.confirmacao'
 import { Route as PedidoDadosRouteImport } from './routes/pedido.dados'
@@ -19,6 +20,11 @@ import { Route as ApiPublicFotoSplatRouteImport } from './routes/api/public/foto
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoIndexRoute = PedidoIndexRouteImport.update({
@@ -49,6 +55,7 @@ const ApiPublicFotoSplatRoute = ApiPublicFotoSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/pedido/confirmacao': typeof PedidoConfirmacaoRoute
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/pedido/confirmacao'
     | '/pedido/dados'
     | '/produto/$referencia'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/pedido/confirmacao'
     | '/pedido/dados'
     | '/produto/$referencia'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/pedido/confirmacao'
     | '/pedido/dados'
     | '/produto/$referencia'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   PedidoConfirmacaoRoute: typeof PedidoConfirmacaoRoute
   PedidoDadosRoute: typeof PedidoDadosRoute
   ProdutoReferenciaRoute: typeof ProdutoReferenciaRoute
@@ -115,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido/': {
@@ -157,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   PedidoConfirmacaoRoute: PedidoConfirmacaoRoute,
   PedidoDadosRoute: PedidoDadosRoute,
   ProdutoReferenciaRoute: ProdutoReferenciaRoute,
