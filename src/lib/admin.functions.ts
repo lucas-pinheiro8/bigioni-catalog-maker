@@ -16,7 +16,7 @@ const esquemaProduto = z.object({
   id: z.string().uuid().optional(),
   referencia: z.string().trim().min(1).max(20),
   nome: z.string().trim().min(1).max(120),
-  categoria: z.enum(["masculino", "feminino", "infantil"]),
+  categoria: z.enum(["masculino", "feminino"]),
   couro: z.string().trim().max(60),
   solado: z.string().trim().max(60),
   tamanho_min: z.number().int().min(15).max(50),
