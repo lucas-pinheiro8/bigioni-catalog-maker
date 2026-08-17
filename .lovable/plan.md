@@ -1,0 +1,46 @@
+# Catálogo B2B Bigioni — Pedidos em PDF
+
+Site público de catálogo atacadista de calçados de couro, sem login para o lojista, com montagem de pedido por grade de tamanhos, geração de PDF e envio por WhatsApp. Painel admin protegido por senha única.
+
+## Estrutura de páginas
+
+- `/` — Catálogo: grade de cards (foto de capa, categoria, referência, nome, preço/par), busca por referência, filtros de categoria, cor e faixa de preço, e selo "X pares adicionados" quando o produto já está no pedido.
+- `/produto/$referencia` — Galeria por cor (cada cor tem suas próprias fotos), seletor de cor, chips de tamanho que abrem o controle de quantidade só quando selecionados, total de pares e valor em tempo real, botão "Adicionar ao pedido".
+- `/pedido` — Itens agrupados por produto+cor com foto da cor, grade editável em chips, remover item, checkbox "Usar marca/caixa própria do cliente" com instruções em texto livre, total geral.
+- `/pedido/dados` — Formulário do comprador: razão social, CNPJ, e-mail, telefone, CEP com preenchimento automático de rua/bairro/cidade/UF (ViaCEP, gratuita), número/complemento, observações. Validação com Zod (CNPJ, e-mail, CEP).
+- `/pedido/confirmacao` — Botões "Baixar PDF" e "Enviar via WhatsApp", com aviso curto explicando que o PDF baixado precisa ser anexado manualmente na conversa.
+- `/admin` — Login por senha e, depois, lista de produtos em tabela com edição e formulário de cadastro.
+
+## PDF do pedido
+
+Gerado no navegador com pdf-lib (arquivo `.pdf` real, baixável, funcionando em mobile — sem depender de impressão do navegador):
+
+- Cabeçalho com a logo da Bigioni (envie o arquivo; até lá uso um lockup tipográfico provisório).
+- Dados do comprador preenchidos no formulário.
+- Tabela com uma linha por produto+cor: referência, couro, cor, solado, colunas de tamanho com as quantidades, total de pares, preço unitário, total da linha.
+- Campos em branco para Atendimento, Volumes, Nota e Entrega.
+- Observações e instruções de caixa própria.
+- Rodapé com total geral de pares e valor.
+
+WhatsApp: link `wa.me/5516999999049` com resumo do pedido em texto pronto.
+
+## Painel administrativo
+
+- Senha única compartilhada, validada em server function (a senha fica como secret no servidor, nunca no bundle). Sessão mantida no navegador enquanto o cliente estiver aberto, com token assinado — não pede senha de novo ao navegar.
+- Tabela de produtos com edição de referência, nome, categoria, preço, couro, solado, faixa de tamanhos.
+- Cadastro de produto com múltiplas cores, cada cor com upload das suas próprias fotos (armazenadas no Lovable Cloud Storage, bucket público de imagens).
+
+## Direção visual
+
+Paleta terrosa (marrom couro, caramelo, preto suave) sobre fundo neutro claro (bege papel), definida como tokens semânticos. Títulos em serifada com personalidade, dados e tabelas em sans-serif de alta legibilidade. Mobile-first: cards em coluna única, chips de tamanho com área de toque confortável, tabelas do pedido convertidas em blocos empilhados no celular.
+
+## Detalhes técnicos
+
+- Backend: Lovable Cloud (banco + storage). Tabelas: `produtos` (referência única, nome, categoria, couro, solado, tamanho_min/max, preço, ativo), `produto_cores` (produto_id, nome da cor, ordem) e `produto_fotos` (cor_id, url, ordem). Leitura pública via política `anon` SELECT; escrita apenas por server functions do admin usando a chave de serviço, após validar a senha.
+- Pedido em andamento persistido em localStorage (sem conta de cliente), com hidratação após montagem para evitar mismatch de SSR.
+- CEP via ViaCEP (`viacep.com.br`), gratuita e sem chave.
+- Sem checkout, sem frete, sem login de cliente, sem cupons, sem avaliações.
+
+## Fora do escopo desta etapa
+
+Logo definitiva (substituo assim que você enviar o arquivo) e produtos reais — cadastro pelo painel admin; incluo alguns produtos de exemplo para o catálogo não abrir vazio.
