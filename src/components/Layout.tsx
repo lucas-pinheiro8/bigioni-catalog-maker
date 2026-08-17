@@ -15,7 +15,12 @@ export function Cabecalho() {
     <header className="sticky top-0 z-40 bg-[#0b0b0b] text-[#f3ece2] shadow-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="flex items-center gap-3">
-          <img src={logo.url} alt="Bigioni — calçados de couro" className="h-14 w-auto sm:h-20" />
+          <img
+            src={logoClaro.url}
+            alt="Bigioni — calçados de couro"
+            className="h-10 w-auto sm:h-12"
+          />
+
           <span className="sr-only">Bigioni</span>
         </Link>
 
