@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import type { ReactNode } from "react";
-import logo from "@/assets/logo-bigioni.webp.asset.json";
+import logoClaro from "@/assets/logo-bigioni-claro.png.asset.json";
+import logoEscuro from "@/assets/logo-bigioni-escuro.png.asset.json";
+
 import { EMPRESA } from "@/lib/empresa";
 import { usePedido } from "@/lib/pedido-store";
 
