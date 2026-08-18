@@ -47,3 +47,45 @@ export function cnpjValido(valor: string): boolean {
 export function dataHoje(): string {
   return new Date().toLocaleDateString("pt-BR");
 }
+
+/** "1 par" / "2 pares" */
+export function pares(quantidade: number): string {
+  return `${quantidade} ${quantidade === 1 ? "par" : "pares"}`;
+}
+
+export const UFS = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI",
+  "RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+] as const;
+
+export function textoValido(valor: string, minimo = 2): boolean {
+  const limpo = valor.trim();
+  return limpo.length >= minimo && /^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9\s.,'ºª/&-]*$/.test(limpo);
+}
+
+/** Nome/cidade/bairro: letras (aceita espaços e hífen), sem números. */
+export function nomeValido(valor: string, minimo = 2): boolean {
+  const limpo = valor.trim();
+  return limpo.length >= minimo && /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.'-]*$/.test(limpo);
+}
+
+export function emailValido(valor: string): boolean {
+  return /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(valor.trim());
+}
+
+/** DDD válido (11–99) + 8 ou 9 dígitos; celular precisa começar com 9. */
+export function telefoneValido(valor: string): boolean {
+  const d = apenasDigitos(valor);
+  if (d.length !== 10 && d.length !== 11) return false;
+  if (Number(d.slice(0, 2)) < 11) return false;
+  if (d.length === 11 && d[2] !== "9") return false;
+  return true;
+}
+
+export function cepValido(valor: string): boolean {
+  return apenasDigitos(valor).length === 8;
+}
+
+export function ufValida(valor: string): boolean {
+  return (UFS as readonly string[]).includes(valor.trim().toUpperCase());
+}
