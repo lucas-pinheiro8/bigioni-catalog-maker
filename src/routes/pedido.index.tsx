@@ -5,7 +5,7 @@ import { GradeTamanhos } from "@/components/GradeTamanhos";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { moeda } from "@/lib/formato";
+import { moeda, pares } from "@/lib/formato";
 import { usePedido } from "@/lib/pedido-store";
 import { totalParesItem, totalValorItem } from "@/lib/tipos";
 
@@ -88,7 +88,7 @@ function PedidoPage() {
                   </div>
 
                   <div className="tabular mt-4 flex justify-between border-t border-border pt-3 text-sm">
-                    <span className="text-muted-foreground">{totalParesItem(item)} pares</span>
+                    <span className="text-muted-foreground">{pares(totalParesItem(item))}</span>
                     <span className="font-semibold text-foreground">{moeda(totalValorItem(item))}</span>
                   </div>
                 </article>
@@ -134,14 +134,14 @@ function PedidoPage() {
             </section>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
-              <Button variant="ghost" onClick={limparPedido} className="sm:order-1">
+              <Button variant="ghost" onClick={limparPedido} className="h-12 text-base sm:order-1 sm:h-10 sm:text-sm">
                 Limpar pedido
               </Button>
               <div className="flex flex-col gap-3 sm:flex-row sm:order-2">
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="h-12 text-base sm:h-10 sm:text-sm">
                   <Link to="/">Continuar comprando</Link>
                 </Button>
-                <Button asChild disabled={totalPares === 0}>
+                <Button asChild disabled={totalPares === 0} className="h-12 text-base sm:h-10 sm:text-sm">
                   <Link to="/pedido/dados">Continuar para dados</Link>
                 </Button>
               </div>

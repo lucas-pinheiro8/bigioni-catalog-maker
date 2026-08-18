@@ -35,9 +35,9 @@ export function Cabecalho() {
           </Link>
           <Link
             to="/pedido"
-            className="relative inline-flex items-center gap-2 rounded-md border border-[#4a3b2c] bg-[#1a1512] px-3 py-2 text-sm font-medium text-[#f3ece2] transition-colors hover:bg-[#251d17]"
+            className="relative inline-flex min-h-12 items-center gap-2 rounded-md border border-[#4a3b2c] bg-[#1a1512] px-4 py-3 text-base font-medium sm:min-h-10 sm:px-3 sm:py-2 sm:text-sm text-[#f3ece2] transition-colors hover:bg-[#251d17]"
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-5 w-5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Meu pedido</span>
             <span className="tabular rounded bg-caramelo px-1.5 py-0.5 text-xs font-semibold text-[#1a1512]">
               {totalPares}
