@@ -119,7 +119,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
 
   const desenharCabecalho = () => {
     if (imagemLogo) {
-      const alturaLogo = 38;
+      const alturaLogo = 72;
       const escala = alturaLogo / imagemLogo.height;
       page.drawImage(imagemLogo, {
         x: MARGEM,
@@ -130,9 +130,9 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     } else {
       texto(page, "BIGIONI", MARGEM, y - 26, negrito, 22);
     }
-    direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 16, negrito, 15);
-    direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 32, regular, 9, CINZA);
-    y -= 52;
+    direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 26, negrito, 15);
+    direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 42, regular, 9, CINZA);
+    y -= 84;
     page.drawLine({
       start: { x: MARGEM, y },
       end: { x: LARGURA - MARGEM, y },
@@ -170,7 +170,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   desenharCabecalho();
 
   // Bloco de dados do comprador
-  const alturaBloco = 62;
+  const alturaBloco = 50;
   page.drawRectangle({
     x: MARGEM,
     y: y - alturaBloco,
@@ -182,7 +182,6 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   const linha1 = y - 15;
   const linha2 = y - 30;
   const linha3 = y - 45;
-  const linha4 = y - 57;
   const campo = (rotulo: string, valor: string, x: number, linhaY: number, larguraMax: number) => {
     texto(page, rotulo, x, linhaY, negrito, 7.5, CINZA);
     const deslocamento = negrito.widthOfTextAtSize(rotulo, 7.5) + 4;
@@ -196,8 +195,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     );
   };
   campo("RAZÃO SOCIAL:", cliente.razaoSocial, MARGEM + 8, linha1, 420);
-  campo("CNPJ:", cliente.cnpj, MARGEM + 440, linha1, 160);
-  campo("IE:", cliente.inscricaoEstadual, MARGEM + 620, linha1, 150);
+  campo("CNPJ:", cliente.cnpj, MARGEM + 440, linha1, 200);
   campo(
     "ENDEREÇO:",
     [cliente.endereco, cliente.numero, cliente.bairro].filter(Boolean).join(", "),
@@ -209,7 +207,6 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   campo("CEP:", cliente.cep, MARGEM + 640, linha2, 130);
   campo("TELEFONE:", cliente.telefone, MARGEM + 8, linha3, 200);
   campo("E-MAIL:", cliente.email, MARGEM + 220, linha3, 300);
-  campo("OBSERVAÇÕES:", cliente.observacoes, MARGEM + 8, linha4, larguraUtil - 20);
 
   y -= alturaBloco + 14;
   desenharTituloTabela();
@@ -312,7 +309,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   }
 
   // Rodapé de campos manuais
-  const rodape = ["ATENDIMENTO", "VOLUMES", "NOTA", "ENTREGA"];
+  const rodape = ["ATENDIMENTO", "ENTREGA", "OBSERVAÇÕES"];
   const larguraCampo = larguraUtil / rodape.length;
   rodape.forEach((rotulo, indice) => {
     const x = MARGEM + indice * larguraCampo;
