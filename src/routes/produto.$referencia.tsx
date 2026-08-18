@@ -237,11 +237,11 @@ function ProdutoPage() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <Button size="lg" className="flex-1" onClick={() => adicionar(false)}>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-2">
+              <Button size="lg" className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm" onClick={() => adicionar(false)}>
                 Adicionar ao pedido
               </Button>
-              <Button size="lg" variant="outline" className="flex-1" onClick={() => adicionar(true)}>
+              <Button size="lg" variant="outline" className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm" onClick={() => adicionar(true)}>
                 Adicionar e ver pedido
               </Button>
             </div>
