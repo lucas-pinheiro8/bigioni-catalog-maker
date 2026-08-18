@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, Download, MessageCircle } from "lucide-react";
 import { Pagina } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { moeda } from "@/lib/formato";
+import { moeda, pares } from "@/lib/formato";
 import { gerarPdfPedido, nomeArquivoPedido } from "@/lib/pdf-pedido";
 import { usePedido } from "@/lib/pedido-store";
 
@@ -75,14 +75,14 @@ function ConfirmacaoPage() {
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-serif text-3xl text-foreground sm:text-4xl">Pedido pronto</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {cliente.razaoSocial} · {totalPares} pares · {moeda(totalValor)}
+          {cliente.razaoSocial} · {pares(totalPares)} · {moeda(totalValor)}
         </p>
 
         <ol className="mt-8 space-y-5">
           <li className="rounded-xl border border-border bg-card p-5">
             <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">Passo 1</p>
             <h2 className="mt-1 font-serif text-xl text-foreground">Baixe o PDF do pedido</h2>
-            <Button onClick={baixar} disabled={gerando} className="mt-4">
+            <Button onClick={baixar} disabled={gerando} className="mt-4 h-12 w-full text-base sm:h-10 sm:w-auto sm:text-sm">
               <Download className="mr-2 h-4 w-4" />
               {gerando ? "Gerando PDF..." : "Baixar PDF"}
             </Button>
@@ -130,10 +130,10 @@ function ConfirmacaoPage() {
         </ol>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="h-12 text-base sm:h-10 sm:text-sm">
             <Link to="/pedido/dados">Revisar dados</Link>
           </Button>
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="h-12 text-base sm:h-10 sm:text-sm">
             <Link to="/">Voltar ao catálogo</Link>
           </Button>
         </div>
