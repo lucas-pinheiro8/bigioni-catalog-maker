@@ -2,7 +2,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { moeda, dataHoje } from "./formato";
 import { totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
 import type { MarcaPropria } from "./pedido-store";
-import logo from "@/assets/logo-bigioni.png.asset.json";
+import logo from "@/assets/logo-bigioni-escuro.png.asset.json";
 
 const LARGURA = 842;
 const ALTURA = 595;
@@ -119,7 +119,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
 
   const desenharCabecalho = () => {
     if (imagemLogo) {
-      const alturaLogo = 72;
+      const alturaLogo = 54;
       const escala = alturaLogo / imagemLogo.height;
       page.drawImage(imagemLogo, {
         x: MARGEM,
@@ -132,7 +132,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     }
     direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 26, negrito, 15);
     direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 42, regular, 9, CINZA);
-    y -= 84;
+    y -= 68;
     page.drawLine({
       start: { x: MARGEM, y },
       end: { x: LARGURA - MARGEM, y },
