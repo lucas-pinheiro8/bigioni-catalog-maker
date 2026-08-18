@@ -47,7 +47,6 @@ export interface ItemPedido {
 export interface DadosCliente {
   razaoSocial: string;
   cnpj: string;
-  inscricaoEstadual: string;
   email: string;
   telefone: string;
   cep: string;
@@ -56,13 +55,11 @@ export interface DadosCliente {
   bairro: string;
   cidade: string;
   uf: string;
-  observacoes: string;
 }
 
 export const DADOS_CLIENTE_VAZIO: DadosCliente = {
   razaoSocial: "",
   cnpj: "",
-  inscricaoEstadual: "",
   email: "",
   telefone: "",
   cep: "",
@@ -71,7 +68,6 @@ export const DADOS_CLIENTE_VAZIO: DadosCliente = {
   bairro: "",
   cidade: "",
   uf: "",
-  observacoes: "",
 };
 
 export function faixaTamanhos(min: number, max: number): number[] {
