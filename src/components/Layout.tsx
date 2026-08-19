@@ -57,10 +57,13 @@ export function Rodape() {
 
         <p className="mt-4 font-medium text-foreground">{EMPRESA.razaoSocial}</p>
         <p className="tabular mt-1">CNPJ {EMPRESA.cnpj}</p>
-        <p className="mt-1">{EMPRESA.endereco}</p>
-        <p>
-          {EMPRESA.cidade} · {EMPRESA.cep}
+        <p className="mt-1">
+          {EMPRESA.endereco} — {EMPRESA.bairro}
         </p>
+        <p>
+          {EMPRESA.cidade} · CEP {EMPRESA.cep}
+        </p>
+        <p className="mt-1">{EMPRESA.telefone} · {EMPRESA.email}</p>
         <Link to="/admin" className="mt-4 inline-block text-xs underline-offset-4 hover:underline">
           Área administrativa
         </Link>
