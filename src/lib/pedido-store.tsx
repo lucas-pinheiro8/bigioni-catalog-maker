@@ -17,6 +17,8 @@ interface PedidoContexto {
   pronto: boolean;
   totalPares: number;
   totalValor: number;
+  totalCaixas: number;
+  totalGeral: number;
   paresDoProduto: (produtoId: string) => number;
   adicionarItem: (item: ItemPedido) => void;
   atualizarQuantidade: (chave: string, tamanho: number, quantidade: number) => void;
