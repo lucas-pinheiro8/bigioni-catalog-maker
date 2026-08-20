@@ -107,13 +107,13 @@ function PedidoPage() {
                     Usar marca / caixa própria do cliente
                   </label>
                   <p className="text-sm text-muted-foreground">
-                    O material de marca deve ser enviado à fábrica antes da produção. Acréscimo de {moeda(PRECO_CAIXA_MARCA)} por par.
+                    Acréscimo de {moeda(PRECO_CAIXA_MARCA)} por par.
                   </p>
                   {marca.ativa ? (
                     <Textarea
                       className="mt-3 bg-card"
                       rows={3}
-                      placeholder="Instruções sobre a marca, caixas, etiquetas e palmilhas."
+                      placeholder="Instruções sobre a marca e caixa."
                       value={marca.instrucoes}
                       onChange={(e) => setMarca({ ...marca, instrucoes: e.target.value })}
                     />
