@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { moeda, dataHoje } from "./formato";
-import { totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
+import { PRECO_CAIXA_MARCA, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
 import type { MarcaPropria } from "./pedido-store";
 import logo from "@/assets/logo-bigioni-escuro.png.asset.json";
 
