@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DADOS_CLIENTE_VAZIO, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
+import { DADOS_CLIENTE_VAZIO, PRECO_CAIXA_MARCA, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
 
 const CHAVE_ITENS = "bigioni:pedido:itens";
 const CHAVE_CLIENTE = "bigioni:pedido:cliente";
@@ -70,6 +70,7 @@ export function PedidoProvider({ children }: { children: ReactNode }) {
   const valor = useMemo<PedidoContexto>(() => {
     const totalPares = itens.reduce((s, i) => s + totalParesItem(i), 0);
     const totalValor = itens.reduce((s, i) => s + totalValorItem(i), 0);
+    const totalCaixas = marca.ativa ? totalPares * PRECO_CAIXA_MARCA : 0;
 
     return {
       itens,
@@ -78,6 +79,8 @@ export function PedidoProvider({ children }: { children: ReactNode }) {
       pronto,
       totalPares,
       totalValor,
+      totalCaixas,
+      totalGeral: totalValor + totalCaixas,
       paresDoProduto: (produtoId) =>
         itens.filter((i) => i.produtoId === produtoId).reduce((s, i) => s + totalParesItem(i), 0),
       adicionarItem: (novo) =>
