@@ -31,7 +31,7 @@ export const Route = createFileRoute("/pedido/confirmacao")({
 });
 
 function ConfirmacaoPage() {
-  const { itens, cliente, marca, totalPares, totalValor } = usePedido();
+  const { itens, cliente, marca, totalPares, totalGeral } = usePedido();
   const [baixado, setBaixado] = useState(false);
   const [gerando, setGerando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -75,7 +75,7 @@ function ConfirmacaoPage() {
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-serif text-3xl text-foreground sm:text-4xl">Pedido pronto</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {cliente.razaoSocial} · {pares(totalPares)} · {moeda(totalValor)}
+          {cliente.razaoSocial} · {pares(totalPares)} · {moeda(totalGeral)}
         </p>
 
         <ol className="mt-8 space-y-5">

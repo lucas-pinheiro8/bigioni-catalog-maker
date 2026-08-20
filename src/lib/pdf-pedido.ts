@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { moeda, dataHoje } from "./formato";
-import { totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
+import { PRECO_CAIXA_MARCA, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
 import type { MarcaPropria } from "./pedido-store";
 import logo from "@/assets/logo-bigioni-escuro.png.asset.json";
 
@@ -263,6 +263,33 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
       borderWidth: 0.4,
     });
     y -= alturaLinha;
+  }
+
+  // Linha da caixa com marca do cliente (R$ 1,00 por par)
+  const inicioFinaisLinha = MARGEM + larguraTabela - larguraFinais;
+  const valorCaixas = marca.ativa ? totalPares * PRECO_CAIXA_MARCA : 0;
+  if (marca.ativa && totalPares > 0) {
+    page.drawRectangle({
+      x: MARGEM,
+      y: y - alturaLinha,
+      width: larguraTabela,
+      height: alturaLinha,
+      borderColor: LINHA,
+      borderWidth: 0.4,
+    });
+    texto(page, "CAIXA COM MARCA DO CLIENTE", MARGEM + 6, y - 11.5, regular, 8);
+    centralizado(page, String(totalPares), inicioFinaisLinha + finais[0]!.largura / 2, y - 11.5, regular, 8);
+    direita(
+      page,
+      moeda(PRECO_CAIXA_MARCA),
+      inicioFinaisLinha + finais[0]!.largura + finais[1]!.largura - 4,
+      y - 11.5,
+      regular,
+      8,
+    );
+    direita(page, moeda(valorCaixas), MARGEM + larguraTabela - 4, y - 11.5, regular, 8);
+    y -= alturaLinha;
+    totalValor += valorCaixas;
   }
 
   // Linha de totais

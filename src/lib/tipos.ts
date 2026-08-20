@@ -83,3 +83,5 @@ export function totalParesItem(item: ItemPedido): number {
 export function totalValorItem(item: ItemPedido): number {
   return totalParesItem(item) * item.preco;
 }
+
+export const PRECO_CAIXA_MARCA = 1;

@@ -59,7 +59,7 @@ const REGRAS: Record<keyof DadosCliente, (valor: string) => string | null> = {
 };
 
 function DadosPage() {
-  const { cliente, setCliente, itens, totalPares, totalValor } = usePedido();
+  const { cliente, setCliente, itens, totalPares, totalGeral } = usePedido();
   const navigate = useNavigate();
   const [erros, setErros] = useState<Partial<Record<keyof DadosCliente, string>>>({});
 
@@ -194,7 +194,7 @@ function DadosPage() {
 
         <div className="tabular mt-8 flex justify-between rounded-xl border border-border bg-card p-5 text-sm">
           <span className="text-muted-foreground">{pares(totalPares)}</span>
-          <span className="font-semibold text-foreground">{moeda(totalValor)}</span>
+          <span className="font-semibold text-foreground">{moeda(totalGeral)}</span>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">

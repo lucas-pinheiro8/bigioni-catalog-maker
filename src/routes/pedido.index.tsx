@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { moeda, pares } from "@/lib/formato";
 import { usePedido } from "@/lib/pedido-store";
-import { totalParesItem, totalValorItem } from "@/lib/tipos";
+import { PRECO_CAIXA_MARCA, totalParesItem, totalValorItem } from "@/lib/tipos";
 
 export const Route = createFileRoute("/pedido/")({
   head: () => ({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/pedido/")({
 });
 
 function PedidoPage() {
-  const { itens, totalPares, totalValor, atualizarQuantidade, removerItem, marca, setMarca, limparPedido } =
+  const { itens, totalPares, totalValor, totalCaixas, totalGeral, atualizarQuantidade, removerItem, marca, setMarca, limparPedido } =
     usePedido();
 
   return (
@@ -107,7 +107,7 @@ function PedidoPage() {
                     Usar marca / caixa própria do cliente
                   </label>
                   <p className="text-sm text-muted-foreground">
-                    O material de marca deve ser enviado à fábrica antes da produção.
+                    O material de marca deve ser enviado à fábrica antes da produção. Acréscimo de {moeda(PRECO_CAIXA_MARCA)} por par.
                   </p>
                   {marca.ativa ? (
                     <Textarea
@@ -127,9 +127,19 @@ function PedidoPage() {
                 <span>Total de pares</span>
                 <span>{totalPares}</span>
               </div>
-              <div className="mt-2 flex justify-between text-lg font-semibold text-foreground">
-                <span>Total do pedido</span>
+              <div className="mt-2 flex justify-between text-sm text-muted-foreground">
+                <span>Subtotal dos produtos</span>
                 <span>{moeda(totalValor)}</span>
+              </div>
+              {totalCaixas > 0 ? (
+                <div className="mt-2 flex justify-between text-sm text-muted-foreground">
+                  <span>Caixa com marca do cliente ({moeda(PRECO_CAIXA_MARCA)} por par)</span>
+                  <span>{moeda(totalCaixas)}</span>
+                </div>
+              ) : null}
+              <div className="mt-3 flex justify-between border-t border-border pt-3 text-lg font-semibold text-foreground">
+                <span>Total do pedido</span>
+                <span>{moeda(totalGeral)}</span>
               </div>
             </section>
 
