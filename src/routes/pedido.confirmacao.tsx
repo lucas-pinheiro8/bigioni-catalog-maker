@@ -108,7 +108,10 @@ function ConfirmacaoPage() {
 
           <li className="rounded-xl border border-border bg-card p-5">
             <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">Passo 3</p>
-            <h2 className="mt-1 font-serif text-xl text-foreground">Envie ao comercial</h2>
+            <h2 className="mt-1 font-serif text-xl text-foreground">Ou abra o WhatsApp diretamente</h2>
+            <p className="mt-2 text-sm text-foreground">
+              Se preferir, abra o WhatsApp diretamente pelo botão abaixo e anexe o PDF na conversa.
+            </p>
             {/* Link direto: abre o WhatsApp na hora, sem depender da geração do PDF */}
             <Button asChild className="mt-4">
               <a
