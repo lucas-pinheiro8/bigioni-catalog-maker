@@ -93,7 +93,6 @@ function ConfirmacaoPage() {
         title: "Pedido Bigioni",
         text: "Segue meu pedido em PDF.",
       });
-      setCompartilhado(true);
     } catch (e) {
       if ((e as DOMException)?.name === "AbortError") return;
       setErro("Não foi possível compartilhar o pedido. Baixe o PDF e envie manualmente.");
