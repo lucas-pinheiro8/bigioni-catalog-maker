@@ -34,7 +34,6 @@ function ConfirmacaoPage() {
   const [baixado, setBaixado] = useState(false);
   const [gerando, setGerando] = useState(false);
   const [compartilhando, setCompartilhando] = useState(false);
-  const [compartilhado, setCompartilhado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [podeCompartilhar, setPodeCompartilhar] = useState(false);
 
