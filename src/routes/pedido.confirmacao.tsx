@@ -34,7 +34,6 @@ function ConfirmacaoPage() {
   const [baixado, setBaixado] = useState(false);
   const [gerando, setGerando] = useState(false);
   const [compartilhando, setCompartilhando] = useState(false);
-  const [compartilhado, setCompartilhado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [podeCompartilhar, setPodeCompartilhar] = useState(false);
 
@@ -94,7 +93,6 @@ function ConfirmacaoPage() {
         title: "Pedido Bigioni",
         text: "Segue meu pedido em PDF.",
       });
-      setCompartilhado(true);
     } catch (e) {
       if ((e as DOMException)?.name === "AbortError") return;
       setErro("Não foi possível compartilhar o pedido. Baixe o PDF e envie manualmente.");
@@ -127,9 +125,6 @@ function ConfirmacaoPage() {
         {podeCompartilhar ? (
           <div className="mt-8 rounded-2xl border border-caramelo/60 bg-caramelo/10 p-6">
             <h2 className="font-serif text-2xl text-foreground">Enviar pedido</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              O PDF já vai anexado. Escolha o app na tela do seu aparelho — WhatsApp, e-mail, Drive.
-            </p>
             <Button
               onClick={compartilhar}
               disabled={compartilhando}
@@ -139,15 +134,12 @@ function ConfirmacaoPage() {
               <Share2 className="mr-2 h-5 w-5" />
               {compartilhando ? "Preparando PDF..." : "Compartilhar pedido"}
             </Button>
-            {compartilhado ? (
-              <p className="mt-3 inline-flex items-center gap-2 text-sm text-foreground">
-                <Check className="h-4 w-4" /> Pedido compartilhado.
-              </p>
-            ) : null}
             {erro ? <p className="mt-3 text-sm text-destructive">{erro}</p> : null}
 
             <div className="mt-6 border-t border-border/60 pt-4">
-              <p className="text-sm text-muted-foreground">Prefere só guardar o arquivo?</p>
+              <p className="text-sm text-muted-foreground">
+                Se preferir, baixe o PDF e envie manualmente para o WhatsApp.
+              </p>
               <Button
                 onClick={baixar}
                 disabled={gerando}
