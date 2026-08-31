@@ -134,6 +134,9 @@ function ConfirmacaoPage() {
               <Share2 className="mr-2 h-5 w-5" />
               {compartilhando ? "Preparando PDF..." : "Compartilhar pedido"}
             </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Ideal para celular, ou computador com WhatsApp instalado.
+            </p>
             {erro ? <p className="mt-3 text-sm text-destructive">{erro}</p> : null}
 
             <div className="mt-6 border-t border-border/60 pt-4">
@@ -149,6 +152,9 @@ function ConfirmacaoPage() {
                 <Download className="mr-2 h-4 w-4" />
                 {gerando ? "Gerando PDF..." : "Baixar PDF"}
               </Button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Baixe o arquivo, abra o WhatsApp Web e anexe pelo clipe da conversa.
+              </p>
               {baixado ? (
                 <p className="mt-3 inline-flex items-center gap-2 text-sm text-foreground">
                   <Check className="h-4 w-4" /> PDF baixado.
@@ -226,4 +232,3 @@ function ConfirmacaoPage() {
     </Pagina>
   );
 }
-
