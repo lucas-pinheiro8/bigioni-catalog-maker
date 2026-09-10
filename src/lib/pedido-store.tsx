@@ -8,7 +8,11 @@ const CHAVE_MARCA = "bigioni:pedido:marca";
 export interface MarcaPropria {
   ativa: boolean;
   instrucoes: string;
+  logoUrl: string;
+  logoNome: string;
 }
+
+export const MARCA_VAZIA: MarcaPropria = { ativa: false, instrucoes: "", logoUrl: "", logoNome: "" };
 
 interface PedidoContexto {
   itens: ItemPedido[];
@@ -30,41 +34,56 @@ interface PedidoContexto {
 
 const Contexto = createContext<PedidoContexto | null>(null);
 
+/** sessionStorage: o pedido some quando a aba/navegador é fechado. */
 function ler<T>(chave: string, padrao: T): T {
   try {
-    const bruto = window.localStorage.getItem(chave);
+    const bruto = window.sessionStorage.getItem(chave);
     return bruto ? (JSON.parse(bruto) as T) : padrao;
   } catch {
     return padrao;
   }
 }
 
+function gravar(chave: string, valor: unknown) {
+  try {
+    window.sessionStorage.setItem(chave, JSON.stringify(valor));
+  } catch {
+    /* ignora */
+  }
+}
+
 export function PedidoProvider({ children }: { children: ReactNode }) {
   const [itens, setItens] = useState<ItemPedido[]>([]);
   const [cliente, setCliente] = useState<DadosCliente>(DADOS_CLIENTE_VAZIO);
-  const [marca, setMarca] = useState<MarcaPropria>({ ativa: false, instrucoes: "" });
+  const [marca, setMarca] = useState<MarcaPropria>(MARCA_VAZIA);
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
+    // Limpa resíduos de versões anteriores que usavam localStorage.
+    try {
+      [CHAVE_ITENS, CHAVE_CLIENTE, CHAVE_MARCA].forEach((c) => window.localStorage.removeItem(c));
+    } catch {
+      /* ignora */
+    }
     setItens(ler<ItemPedido[]>(CHAVE_ITENS, []));
     setCliente({ ...DADOS_CLIENTE_VAZIO, ...ler<Partial<DadosCliente>>(CHAVE_CLIENTE, {}) });
-    setMarca(ler<MarcaPropria>(CHAVE_MARCA, { ativa: false, instrucoes: "" }));
+    setMarca({ ...MARCA_VAZIA, ...ler<Partial<MarcaPropria>>(CHAVE_MARCA, {}) });
     setPronto(true);
   }, []);
 
   useEffect(() => {
     if (!pronto) return;
-    window.localStorage.setItem(CHAVE_ITENS, JSON.stringify(itens));
+    gravar(CHAVE_ITENS, itens);
   }, [itens, pronto]);
 
   useEffect(() => {
     if (!pronto) return;
-    window.localStorage.setItem(CHAVE_CLIENTE, JSON.stringify(cliente));
+    gravar(CHAVE_CLIENTE, cliente);
   }, [cliente, pronto]);
 
   useEffect(() => {
     if (!pronto) return;
-    window.localStorage.setItem(CHAVE_MARCA, JSON.stringify(marca));
+    gravar(CHAVE_MARCA, marca);
   }, [marca, pronto]);
 
   const valor = useMemo<PedidoContexto>(() => {
@@ -112,7 +131,7 @@ export function PedidoProvider({ children }: { children: ReactNode }) {
       removerItem: (chave) => setItens((atuais) => atuais.filter((i) => i.chave !== chave)),
       limparPedido: () => {
         setItens([]);
-        setMarca({ ativa: false, instrucoes: "" });
+        setMarca(MARCA_VAZIA);
       },
       setCliente,
       setMarca,

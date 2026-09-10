@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Categoria, Produto } from "./tipos";
+import type { Produto } from "./tipos";
 
 interface LinhaFoto {
   id: string;
@@ -17,8 +17,7 @@ interface LinhaCor {
 interface LinhaProduto {
   id: string;
   referencia: string;
-  nome: string;
-  categoria: string;
+  linha: string;
   couro: string;
   solado: string;
   tamanho_min: number;
@@ -29,14 +28,13 @@ interface LinhaProduto {
 }
 
 const SELECAO =
-  "id, referencia, nome, categoria, couro, solado, tamanho_min, tamanho_max, preco, ativo, produto_cores(id, nome, ordem, produto_fotos(id, url, ordem))";
+  "id, referencia, linha, couro, solado, tamanho_min, tamanho_max, preco, ativo, produto_cores(id, nome, ordem, produto_fotos(id, url, ordem))";
 
 function mapear(linha: LinhaProduto): Produto {
   return {
     id: linha.id,
     referencia: linha.referencia,
-    nome: linha.nome,
-    categoria: linha.categoria as Categoria,
+    linha: linha.linha ?? "",
     couro: linha.couro,
     solado: linha.solado,
     tamanho_min: linha.tamanho_min,
