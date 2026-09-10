@@ -1,5 +1,3 @@
-export type Categoria = "masculino" | "feminino";
-
 export interface FotoCor {
   id: string;
   url: string;
@@ -16,8 +14,7 @@ export interface CorProduto {
 export interface Produto {
   id: string;
   referencia: string;
-  nome: string;
-  categoria: Categoria;
+  linha: string;
   couro: string;
   solado: string;
   tamanho_min: number;
@@ -32,8 +29,7 @@ export interface ItemPedido {
   chave: string;
   produtoId: string;
   referencia: string;
-  nome: string;
-  categoria: Categoria;
+  linha: string;
   couro: string;
   solado: string;
   preco: number;
@@ -46,7 +42,9 @@ export interface ItemPedido {
 
 export interface DadosCliente {
   razaoSocial: string;
+  cpf: string;
   cnpj: string;
+  inscricaoEstadual: string;
   email: string;
   telefone: string;
   cep: string;
@@ -59,7 +57,9 @@ export interface DadosCliente {
 
 export const DADOS_CLIENTE_VAZIO: DadosCliente = {
   razaoSocial: "",
+  cpf: "",
   cnpj: "",
+  inscricaoEstadual: "",
   email: "",
   telefone: "",
   cep: "",

@@ -16,6 +16,7 @@ import { Route as PedidoConfirmacaoRouteImport } from './routes/pedido.confirmac
 import { Route as PedidoDadosRouteImport } from './routes/pedido.dados'
 import { Route as ProdutoReferenciaRouteImport } from './routes/produto.$referencia'
 import { Route as ApiPublicFotoSplatRouteImport } from './routes/api/public/foto/$'
+import { Route as ApiPublicMarcaSplatRouteImport } from './routes/api/public/marca/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ApiPublicFotoSplatRoute = ApiPublicFotoSplatRouteImport.update({
   path: '/api/public/foto/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMarcaSplatRoute = ApiPublicMarcaSplatRouteImport.update({
+  id: '/api/public/marca/$',
+  path: '/api/public/marca/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido/': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
+  '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
+  '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido/': typeof PedidoIndexRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
+  '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/produto/$referencia'
     | '/pedido/'
     | '/api/public/foto/$'
+    | '/api/public/marca/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/produto/$referencia'
     | '/pedido'
     | '/api/public/foto/$'
+    | '/api/public/marca/$'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/produto/$referencia'
     | '/pedido/'
     | '/api/public/foto/$'
+    | '/api/public/marca/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   ProdutoReferenciaRoute: typeof ProdutoReferenciaRoute
   PedidoIndexRoute: typeof PedidoIndexRoute
   ApiPublicFotoSplatRoute: typeof ApiPublicFotoSplatRoute
+  ApiPublicMarcaSplatRoute: typeof ApiPublicMarcaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFotoSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/marca/$': {
+      id: '/api/public/marca/$'
+      path: '/api/public/marca/$'
+      fullPath: '/api/public/marca/$'
+      preLoaderRoute: typeof ApiPublicMarcaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoReferenciaRoute: ProdutoReferenciaRoute,
   PedidoIndexRoute: PedidoIndexRoute,
   ApiPublicFotoSplatRoute: ApiPublicFotoSplatRoute,
+  ApiPublicMarcaSplatRoute: ApiPublicMarcaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

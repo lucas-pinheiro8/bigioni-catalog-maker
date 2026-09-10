@@ -1,15 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { X } from "lucide-react";
 import { Pagina } from "@/components/Layout";
 import { ProdutoCard } from "@/components/ProdutoCard";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listarProdutos, produtosQueryKey } from "@/lib/catalogo";
 import { usePedido } from "@/lib/pedido-store";
 
+interface BuscaCatalogo {
+  q?: string;
+}
+
 export const Route = createFileRoute("/")({
+  validateSearch: (entrada: Record<string, unknown>): BuscaCatalogo => {
+    const q = typeof entrada["q"] === "string" ? entrada["q"].slice(0, 60) : "";
+    return q ? { q } : {};
+  },
   head: () => ({
     meta: [
       { title: "Bigioni — Catálogo de atacado de calçados de couro" },
@@ -28,16 +35,10 @@ export const Route = createFileRoute("/")({
   component: CatalogoPage,
 });
 
-const CATEGORIAS = [
-  { valor: "todos", rotulo: "Todos" },
-  { valor: "masculino", rotulo: "Masculino" },
-  { valor: "feminino", rotulo: "Feminino" },
-];
-
-
 function CatalogoPage() {
-  const [busca, setBusca] = useState("");
-  const [categoria, setCategoria] = useState("todos");
+  const { q } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [linha, setLinha] = useState("todas");
   const [cor, setCor] = useState("todas");
   const { paresDoProduto } = usePedido();
 
@@ -52,51 +53,75 @@ function CatalogoPage() {
     return [...conjunto].sort();
   }, [produtos]);
 
+  const linhas = useMemo(() => {
+    const conjunto = new Set<string>();
+    produtos?.forEach((p) => p.linha && conjunto.add(p.linha));
+    return [...conjunto].sort();
+  }, [produtos]);
+
   const filtrados = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
+    const termo = (q ?? "").trim().toLowerCase();
     return (produtos ?? []).filter((p) => {
-      const casaBusca =
-        !termo || p.referencia.toLowerCase().includes(termo) || p.nome.toLowerCase().includes(termo);
-      const casaCategoria = categoria === "todos" || p.categoria === categoria;
+      const campos = [p.referencia, p.couro, p.solado, p.linha, ...p.cores.map((c) => c.nome)]
+        .join(" ")
+        .toLowerCase();
+      const casaBusca = !termo || campos.includes(termo);
+      const casaLinha = linha === "todas" || p.linha === linha;
       const casaCor = cor === "todas" || p.cores.some((c) => c.nome === cor);
-      return casaBusca && casaCategoria && casaCor;
+      return casaBusca && casaLinha && casaCor;
     });
-  }, [produtos, busca, categoria, cor]);
+  }, [produtos, q, linha, cor]);
 
   return (
     <Pagina>
       <section className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="sr-only">Catálogo de atacado Bigioni</h1>
 
+        {q ? (
+          <div className="mb-6 flex items-center gap-3 text-sm text-muted-foreground">
+            <span>
+              Resultados para <strong className="text-foreground">{q}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => void navigate({ search: {} })}
+              className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs hover:bg-secondary"
+            >
+              <X className="h-3 w-3" /> limpar busca
+            </button>
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por referência ou modelo"
-              className="h-11 bg-card pl-9"
-              maxLength={60}
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIAS.map((item) => (
+          {linhas.length > 0 && (
+            <div className="flex flex-wrap gap-2">
               <button
-                key={item.valor}
                 type="button"
-                onClick={() => setCategoria(item.valor)}
+                onClick={() => setLinha("todas")}
                 className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                  categoria === item.valor
+                  linha === "todas"
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-muted-foreground hover:bg-secondary"
                 }`}
               >
-                {item.rotulo}
+                Todas as linhas
               </button>
-            ))}
-          </div>
+              {linhas.map((nome) => (
+                <button
+                  key={nome}
+                  type="button"
+                  onClick={() => setLinha(nome)}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                    linha === nome
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:bg-secondary"
+                  }`}
+                >
+                  {nome}
+                </button>
+              ))}
+            </div>
+          )}
 
           {cores.length > 0 && (
             <div className="flex flex-wrap gap-2">

@@ -81,11 +81,10 @@ export type Database = {
       produtos: {
         Row: {
           ativo: boolean
-          categoria: string
           couro: string
           created_at: string
           id: string
-          nome: string
+          linha: string
           preco: number
           referencia: string
           solado: string
@@ -95,11 +94,10 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
-          categoria?: string
           couro?: string
           created_at?: string
           id?: string
-          nome: string
+          linha?: string
           preco?: number
           referencia: string
           solado?: string
@@ -109,11 +107,10 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
-          categoria?: string
           couro?: string
           created_at?: string
           id?: string
-          nome?: string
+          linha?: string
           preco?: number
           referencia?: string
           solado?: string

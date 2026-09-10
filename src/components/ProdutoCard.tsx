@@ -2,11 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { moeda } from "@/lib/formato";
 import type { Produto } from "@/lib/tipos";
 
-const ROTULO_CATEGORIA: Record<string, string> = {
-  masculino: "Masculino",
-  feminino: "Feminino",
-};
-
 export function ProdutoCard({ produto, pares }: { produto: Produto; pares: number }) {
   const foto = produto.cores[0]?.fotos[0]?.url;
 
@@ -20,7 +15,7 @@ export function ProdutoCard({ produto, pares }: { produto: Produto; pares: numbe
         {foto ? (
           <img
             src={foto}
-            alt={`${produto.nome} — referência ${produto.referencia}`}
+            alt={`Referência ${produto.referencia} — ${produto.couro} ${produto.cores[0]?.nome ?? ""}`}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -39,9 +34,12 @@ export function ProdutoCard({ produto, pares }: { produto: Produto; pares: numbe
       <div className="flex flex-1 flex-col gap-1 p-4">
         <div className="flex items-center justify-between text-xs uppercase tracking-wider text-muted-foreground">
           <span className="tabular">Ref. {produto.referencia}</span>
-          <span>{ROTULO_CATEGORIA[produto.categoria] ?? produto.categoria}</span>
+          {produto.linha ? <span>{produto.linha}</span> : null}
         </div>
-        <h3 className="font-serif text-lg leading-tight text-foreground">{produto.nome}</h3>
+        <h3 className="font-serif text-lg leading-tight text-foreground">Ref. {produto.referencia}</h3>
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">
+          {[produto.couro, produto.solado].filter(Boolean).join(" · ")}
+        </p>
         <p className="text-xs text-muted-foreground">
           {produto.cores.map((c) => c.nome).join(" · ")}
         </p>
