@@ -8,9 +8,11 @@ import {
   apenasDigitos,
   cepValido,
   cnpjValido,
+  cpfValido,
   emailValido,
   mascaraCep,
   mascaraCnpj,
+  mascaraCpf,
   mascaraTelefone,
   moeda,
   nomeValido,
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/pedido/dados")({
       { title: "Dados do cliente — Bigioni Atacado" },
       {
         name: "description",
-        content: "Informe razão social, CNPJ, endereço e contato para gerar o pedido de atacado em PDF.",
+        content: "Informe razão social, CPF ou CNPJ, endereço e contato para gerar o pedido em PDF.",
       },
       { property: "og:title", content: "Dados do cliente — Bigioni Atacado" },
       {
@@ -41,10 +43,18 @@ export const Route = createFileRoute("/pedido/dados")({
   component: DadosPage,
 });
 
-/** Regras de validação por campo — todas bloqueiam o envio. */
-const REGRAS: Record<keyof DadosCliente, (valor: string) => string | null> = {
+/** Regras por campo. CPF e CNPJ são validados em conjunto (pelo menos um). */
+const REGRAS: Record<keyof DadosCliente, (valor: string, dados: DadosCliente) => string | null> = {
   razaoSocial: (v) => (!v.trim() ? "Campo obrigatório." : !textoValido(v, 3) ? "Informe um nome válido." : null),
-  cnpj: (v) => (!v.trim() ? "Campo obrigatório." : !cnpjValido(v) ? "CNPJ inválido." : null),
+  cpf: (v, d) => {
+    if (!v.trim()) return d.cnpj.trim() ? null : "Informe CPF ou CNPJ.";
+    return cpfValido(v) ? null : "CPF inválido.";
+  },
+  cnpj: (v, d) => {
+    if (!v.trim()) return d.cpf.trim() ? null : "Informe CPF ou CNPJ.";
+    return cnpjValido(v) ? null : "CNPJ inválido.";
+  },
+  inscricaoEstadual: () => null,
   email: (v) => (!v.trim() ? "Campo obrigatório." : !emailValido(v) ? "E-mail inválido." : null),
   telefone: (v) =>
     !v.trim() ? "Campo obrigatório." : !telefoneValido(v) ? "Informe DDD + número válido." : null,
@@ -64,15 +74,21 @@ function DadosPage() {
   const [erros, setErros] = useState<Partial<Record<keyof DadosCliente, string>>>({});
 
   const campo = (chave: keyof DadosCliente, valor: string) => {
-    setCliente({ ...cliente, [chave]: valor });
-    setErros((atual) => ({ ...atual, [chave]: REGRAS[chave](valor) ?? undefined }));
+    const atualizado = { ...cliente, [chave]: valor };
+    setCliente(atualizado);
+    setErros((atual) => ({
+      ...atual,
+      [chave]: REGRAS[chave](valor, atualizado) ?? undefined,
+      ...(chave === "cpf" ? { cnpj: REGRAS.cnpj(atualizado.cnpj, atualizado) ?? undefined } : {}),
+      ...(chave === "cnpj" ? { cpf: REGRAS.cpf(atualizado.cpf, atualizado) ?? undefined } : {}),
+    }));
   };
 
   function enviar(evento: React.FormEvent) {
     evento.preventDefault();
     const novos: Partial<Record<keyof DadosCliente, string>> = {};
     (Object.keys(REGRAS) as (keyof DadosCliente)[]).forEach((chave) => {
-      const mensagem = REGRAS[chave](cliente[chave] ?? "");
+      const mensagem = REGRAS[chave](cliente[chave] ?? "", cliente);
       if (mensagem) novos[chave] = mensagem;
     });
     setErros(novos);
@@ -80,7 +96,7 @@ function DadosPage() {
       document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
       return;
     }
-    navigate({ to: "/pedido/confirmacao" });
+    void navigate({ to: "/pedido/confirmacao" });
   }
 
   if (itens.length === 0) {
@@ -111,12 +127,29 @@ function DadosPage() {
             onChange={(v) => campo("razaoSocial", v)}
           />
           <Campo
+            id="cpf"
+            rotulo="CPF"
+            inputMode="numeric"
+            valor={cliente.cpf}
+            erro={erros.cpf}
+            onChange={(v) => campo("cpf", mascaraCpf(v))}
+          />
+          <Campo
             id="cnpj"
             rotulo="CNPJ"
             inputMode="numeric"
             valor={cliente.cnpj}
             erro={erros.cnpj}
             onChange={(v) => campo("cnpj", mascaraCnpj(v))}
+          />
+          <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+            Preencha ao menos um dos dois: CPF ou CNPJ.
+          </p>
+          <Campo
+            id="inscricaoEstadual"
+            rotulo="Inscrição estadual (opcional)"
+            valor={cliente.inscricaoEstadual}
+            onChange={(v) => campo("inscricaoEstadual", v)}
           />
           <Campo
             id="email"
