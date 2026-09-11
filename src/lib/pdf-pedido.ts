@@ -74,6 +74,13 @@ function cortar(valor: string, fonte: PDFFont, tamanho: number, largura: number)
   return saida === valor ? valor : `${saida.slice(0, -1)}…`;
 }
 
+function urlAbsoluta(caminho: string): string {
+  if (!caminho) return "";
+  if (/^https?:\/\//i.test(caminho)) return caminho;
+  const origem = typeof window !== "undefined" ? window.location.origin : "";
+  return `${origem}${caminho}`;
+}
+
 export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promise<Blob> {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
@@ -89,11 +96,11 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
 
   const tamanhos = tamanhosUsados(itens);
   const colunaFixa = [
-    { titulo: "REF.", largura: 46 },
-    { titulo: "MODELO", largura: 116 },
-    { titulo: "COURO", largura: 62 },
-    { titulo: "COR", largura: 62 },
-    { titulo: "SOLADO", largura: 62 },
+    { titulo: "REF.", largura: 52 },
+    { titulo: "LINHA", largura: 96 },
+    { titulo: "COURO", largura: 68 },
+    { titulo: "COR", largura: 66 },
+    { titulo: "SOLADO", largura: 66 },
   ];
   const larguraUtil = LARGURA - MARGEM * 2;
   const fixas = colunaFixa.reduce((s, c) => s + c.largura, 0);
@@ -130,8 +137,8 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     } else {
       texto(page, "BIGIONI", MARGEM, y - 26, negrito, 22);
     }
-    direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 26, negrito, 15);
-    direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 42, regular, 9, CINZA);
+    direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 24, negrito, 15);
+    direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 46, negrito, 14);
     y -= 68;
     page.drawLine({
       start: { x: MARGEM, y },
@@ -194,8 +201,10 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
       8.5,
     );
   };
-  campo("RAZÃO SOCIAL:", cliente.razaoSocial, MARGEM + 8, linha1, 420);
-  campo("CNPJ:", cliente.cnpj, MARGEM + 440, linha1, 200);
+  campo("RAZÃO SOCIAL:", cliente.razaoSocial, MARGEM + 8, linha1, 360);
+  campo("CPF:", cliente.cpf, MARGEM + 380, linha1, 150);
+  campo("CNPJ:", cliente.cnpj, MARGEM + 530, linha1, 150);
+  campo("I.E.:", cliente.inscricaoEstadual, MARGEM + 680, linha1, 90);
   campo(
     "ENDEREÇO:",
     [cliente.endereco, cliente.numero, cliente.bairro].filter(Boolean).join(", "),
@@ -216,7 +225,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   let totalValor = 0;
 
   for (const item of itens) {
-    if (y - alturaLinha < MARGEM + 120) {
+    if (y - alturaLinha < MARGEM + 160) {
       page = doc.addPage([LARGURA, ALTURA]);
       y = ALTURA - MARGEM;
       desenharCabecalho();
@@ -231,7 +240,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     let x = MARGEM;
     const valores: { texto: string; alinhamento: "esq" | "centro" | "dir" }[] = [
       { texto: item.referencia, alinhamento: "centro" },
-      { texto: item.nome, alinhamento: "esq" },
+      { texto: item.linha, alinhamento: "esq" },
       { texto: item.couro, alinhamento: "centro" },
       { texto: item.cor, alinhamento: "centro" },
       { texto: item.solado, alinhamento: "centro" },
@@ -310,11 +319,12 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
 
   // Marca do cliente
   if (marca.ativa) {
+    const alturaMarca = marca.logoUrl ? 60 : 46;
     page.drawRectangle({
       x: MARGEM,
-      y: y - 46,
+      y: y - alturaMarca,
       width: larguraUtil,
-      height: 46,
+      height: alturaMarca,
       borderColor: LINHA,
       borderWidth: 0.6,
     });
@@ -332,23 +342,48 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
       regular,
       8.5,
     );
-    y -= 60;
+    if (marca.logoUrl) {
+      const rotulo = "LOGO ENVIADA PELO CLIENTE:";
+      texto(page, rotulo, MARGEM + 8, y - 46, negrito, 8, CINZA);
+      const deslocamento = negrito.widthOfTextAtSize(rotulo, 8) + 5;
+      texto(
+        page,
+        cortar(urlAbsoluta(marca.logoUrl), regular, 8, larguraUtil - deslocamento - 20),
+        MARGEM + 8 + deslocamento,
+        y - 46,
+        regular,
+        8,
+        rgb(0.15, 0.3, 0.6),
+      );
+    }
+    y -= alturaMarca + 14;
   }
 
-  // Rodapé de campos manuais
-  const rodape = ["ATENDIMENTO", "ENTREGA", "OBSERVAÇÕES"];
+  // Campos preenchidos à mão pelo comercial — separados do corpo do pedido
+  y -= 26;
+  page.drawLine({
+    start: { x: MARGEM, y: y + 14 },
+    end: { x: LARGURA - MARGEM, y: y + 14 },
+    thickness: 0.8,
+    color: LINHA,
+  });
+  texto(page, "PREENCHIMENTO DO COMERCIAL", MARGEM, y, negrito, 7.5, CINZA);
+  y -= 8;
+
+  const alturaRodape = Math.max(58, Math.min(96, y - MARGEM));
+  const rodape = ["PAGAMENTO", "PRAZO DE ENTREGA", "OBSERVAÇÕES"];
   const larguraCampo = larguraUtil / rodape.length;
   rodape.forEach((rotulo, indice) => {
     const x = MARGEM + indice * larguraCampo;
     page.drawRectangle({
       x,
-      y: y - 34,
+      y: y - alturaRodape,
       width: larguraCampo,
-      height: 34,
+      height: alturaRodape,
       borderColor: LINHA,
-      borderWidth: 0.6,
+      borderWidth: 0.8,
     });
-    texto(page, rotulo, x + 6, y - 13, negrito, 7.5, CINZA);
+    texto(page, rotulo, x + 8, y - 15, negrito, 8.5, CINZA);
   });
 
   const bytes = await doc.save();
