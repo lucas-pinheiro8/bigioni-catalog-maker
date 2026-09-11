@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Loader2, Trash2 } from "lucide-react";
 import { Pagina } from "@/components/Layout";
 import { GradeTamanhos } from "@/components/GradeTamanhos";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
 import { moeda, pares } from "@/lib/formato";
 import { usePedido } from "@/lib/pedido-store";
 import { PRECO_CAIXA_MARCA, totalParesItem, totalValorItem } from "@/lib/tipos";
@@ -28,8 +31,51 @@ export const Route = createFileRoute("/pedido/")({
 });
 
 function PedidoPage() {
-  const { itens, totalPares, totalValor, totalCaixas, totalGeral, atualizarQuantidade, removerItem, marca, setMarca, limparPedido } =
-    usePedido();
+  const {
+    itens,
+    totalPares,
+    totalValor,
+    totalCaixas,
+    totalGeral,
+    atualizarQuantidade,
+    removerItem,
+    marca,
+    setMarca,
+    limparPedido,
+  } = usePedido();
+  const [enviandoLogo, setEnviandoLogo] = useState(false);
+  const [erroLogo, setErroLogo] = useState<string | null>(null);
+  const [avisoMarca, setAvisoMarca] = useState(false);
+
+  const faltaLogo = marca.ativa && !marca.logoUrl;
+
+  async function enviarLogo(arquivo: File | undefined) {
+    if (!arquivo) return;
+    setErroLogo(null);
+    if (!arquivo.type.startsWith("image/")) {
+      setErroLogo("Envie um arquivo de imagem (PNG, JPG).");
+      return;
+    }
+    if (arquivo.size > 5 * 1024 * 1024) {
+      setErroLogo("A imagem precisa ter menos de 5 MB.");
+      return;
+    }
+    setEnviandoLogo(true);
+    try {
+      const extensao = (arquivo.name.split(".").pop() ?? "png").toLowerCase().slice(0, 5);
+      const caminho = `${crypto.randomUUID()}.${extensao}`;
+      const { error } = await supabase.storage
+        .from("marcas-clientes")
+        .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false });
+      if (error) throw new Error(error.message);
+      setMarca({ ...marca, logoUrl: `/api/public/marca/${caminho}`, logoNome: arquivo.name });
+      setAvisoMarca(false);
+    } catch {
+      setErroLogo("Não foi possível enviar a imagem. Tente novamente.");
+    } finally {
+      setEnviandoLogo(false);
+    }
+  }
 
   return (
     <Pagina>
@@ -52,7 +98,7 @@ function PedidoPage() {
                     {item.foto ? (
                       <img
                         src={item.foto}
-                        alt={`${item.nome} ${item.cor}`}
+                        alt={`Ref. ${item.referencia} ${item.cor}`}
                         className="h-20 w-20 rounded-lg object-cover"
                         loading="lazy"
                       />
@@ -61,16 +107,20 @@ function PedidoPage() {
                       <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">
                         Ref. {item.referencia}
                       </p>
-                      <h2 className="font-serif text-xl text-foreground">{item.nome}</h2>
+                      <h2 className="font-serif text-xl text-foreground">
+                        {item.cor} · {item.couro}
+                      </h2>
                       <p className="text-sm text-muted-foreground">
-                        {item.cor} · {item.couro} · Solado {item.solado}
+                        {[item.linha && `Linha ${item.linha}`, item.solado && `Solado ${item.solado}`]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                       <p className="tabular mt-1 text-sm text-foreground">{moeda(item.preco)} / par</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => removerItem(item.chave)}
-                      aria-label={`Remover ${item.nome} ${item.cor}`}
+                      aria-label={`Remover ref. ${item.referencia} ${item.cor}`}
                       className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -104,19 +154,50 @@ function PedidoPage() {
                 />
                 <div className="flex-1">
                   <label htmlFor="marca" className="font-medium text-foreground">
-                    Usar marca / caixa própria do cliente
+                    Caixas personalizadas com a minha marca
                   </label>
                   <p className="text-sm text-muted-foreground">
                     Acréscimo de {moeda(PRECO_CAIXA_MARCA)} por par.
                   </p>
                   {marca.ativa ? (
-                    <Textarea
-                      className="mt-3 bg-card"
-                      rows={3}
-                      placeholder="Instruções sobre a marca e caixa."
-                      value={marca.instrucoes}
-                      onChange={(e) => setMarca({ ...marca, instrucoes: e.target.value })}
-                    />
+                    <>
+                      <Textarea
+                        className="mt-3 bg-card"
+                        rows={3}
+                        placeholder="Instruções sobre a marca e caixa."
+                        value={marca.instrucoes}
+                        onChange={(e) => setMarca({ ...marca, instrucoes: e.target.value })}
+                      />
+
+                      <div className="mt-4">
+                        <p className="text-sm font-medium text-foreground">
+                          Envie a sua logo / arte (obrigatório)
+                        </p>
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          className="mt-2 bg-card"
+                          disabled={enviandoLogo}
+                          onChange={(e) => void enviarLogo(e.target.files?.[0])}
+                        />
+                        {enviandoLogo ? (
+                          <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground">
+                            <Loader2 className="h-4 w-4 animate-spin" /> Enviando imagem...
+                          </p>
+                        ) : null}
+                        {marca.logoUrl && !enviandoLogo ? (
+                          <p className="mt-2 inline-flex items-center gap-2 text-sm text-foreground">
+                            <Check className="h-4 w-4" /> {marca.logoNome || "Imagem enviada"}
+                          </p>
+                        ) : null}
+                        {erroLogo ? <p className="mt-2 text-sm text-destructive">{erroLogo}</p> : null}
+                        {avisoMarca && faltaLogo ? (
+                          <p className="mt-2 text-sm text-destructive">
+                            Anexe a imagem da sua marca para continuar.
+                          </p>
+                        ) : null}
+                      </div>
+                    </>
                   ) : null}
                 </div>
               </div>
@@ -145,15 +226,25 @@ function PedidoPage() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
               <Button variant="ghost" onClick={limparPedido} className="h-12 text-base sm:order-1 sm:h-10 sm:text-sm">
-                Limpar pedido
+                Excluir todos os itens do pedido
               </Button>
               <div className="flex flex-col gap-3 sm:flex-row sm:order-2">
                 <Button asChild variant="outline" className="h-12 text-base sm:h-10 sm:text-sm">
-                  <Link to="/">Continuar comprando</Link>
+                  <Link to="/">Incluir mais produtos</Link>
                 </Button>
-                <Button asChild disabled={totalPares === 0} className="h-12 text-base sm:h-10 sm:text-sm">
-                  <Link to="/pedido/dados">Continuar para dados</Link>
-                </Button>
+                {faltaLogo ? (
+                  <Button
+                    className="h-12 text-base sm:h-10 sm:text-sm"
+                    onClick={() => setAvisoMarca(true)}
+                    disabled={totalPares === 0}
+                  >
+                    Inserir meus dados
+                  </Button>
+                ) : (
+                  <Button asChild disabled={totalPares === 0} className="h-12 text-base sm:h-10 sm:text-sm">
+                    <Link to="/pedido/dados">Inserir meus dados</Link>
+                  </Button>
+                )}
               </div>
             </div>
           </>
