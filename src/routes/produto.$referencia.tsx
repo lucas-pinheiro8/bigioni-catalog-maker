@@ -124,7 +124,7 @@ function ProdutoPage() {
               {fotos[fotoAtiva] ? (
                 <img
                   src={fotos[fotoAtiva]!.url}
-                  alt={`${produto.nome} na cor ${cor?.nome ?? ""}`}
+                  alt={`Referência ${produto.referencia} na cor ${cor?.nome ?? ""}`}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -155,7 +155,9 @@ function ProdutoPage() {
             <p className="tabular text-xs uppercase tracking-[0.2em] text-muted-foreground">
               Ref. {produto.referencia}
             </p>
-            <h1 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">{produto.nome}</h1>
+            <h1 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">
+              Ref. {produto.referencia}
+            </h1>
             <p className="tabular mt-3 text-2xl font-semibold text-primary">
               {moeda(produto.preco)}
               <span className="ml-1 text-sm font-normal text-muted-foreground">por par</span>
@@ -178,7 +180,7 @@ function ProdutoPage() {
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">Linha</dt>
-                <dd className="capitalize text-foreground">{produto.categoria}</dd>
+                <dd className="text-foreground">{produto.linha || "—"}</dd>
               </div>
             </dl>
 
