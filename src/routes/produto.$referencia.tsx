@@ -81,6 +81,11 @@ function ProdutoPage() {
 
   const adicionar = (irParaPedido: boolean) => {
     if (totalPares === 0) {
+      // Sem quantidade: só bloqueia a inclusão. Ver o pedido existente continua liberado.
+      if (irParaPedido) {
+        void navigate({ to: "/pedido" });
+        return;
+      }
       toast.error("Informe a quantidade de pares em pelo menos um tamanho.");
       return;
     }
@@ -88,8 +93,7 @@ function ProdutoPage() {
       chave: `${produto.id}:${cor?.nome ?? "UNICA"}`,
       produtoId: produto.id,
       referencia: produto.referencia,
-      nome: produto.nome,
-      categoria: produto.categoria,
+      linha: produto.linha,
       couro: produto.couro,
       solado: produto.solado,
       preco: produto.preco,
