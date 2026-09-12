@@ -71,7 +71,7 @@ const REGRAS: Record<keyof DadosCliente, (valor: string, dados: DadosCliente) =>
 function DadosPage() {
   const { cliente, setCliente, itens, totalPares, totalGeral } = usePedido();
   const navigate = useNavigate();
-  const [erros, setErros] = useState<Partial<Record<keyof DadosCliente, string>>>({});
+  const [erros, setErros] = useState<Partial<Record<keyof DadosCliente, string | undefined>>>({});
 
   const campo = (chave: keyof DadosCliente, valor: string) => {
     const atualizado = { ...cliente, [chave]: valor };
@@ -86,7 +86,7 @@ function DadosPage() {
 
   function enviar(evento: React.FormEvent) {
     evento.preventDefault();
-    const novos: Partial<Record<keyof DadosCliente, string>> = {};
+    const novos: Partial<Record<keyof DadosCliente, string | undefined>> = {};
     (Object.keys(REGRAS) as (keyof DadosCliente)[]).forEach((chave) => {
       const mensagem = REGRAS[chave](cliente[chave] ?? "", cliente);
       if (mensagem) novos[chave] = mensagem;

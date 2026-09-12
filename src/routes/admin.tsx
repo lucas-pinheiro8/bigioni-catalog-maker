@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { listarProdutos, produtosQueryKey } from "@/lib/catalogo";
 import { entrarAdmin, excluirProduto, salvarProduto, validarSessaoAdmin } from "@/lib/admin.functions";
 import { moeda } from "@/lib/formato";
-import type { Categoria, Produto } from "@/lib/tipos";
+import type { Produto } from "@/lib/tipos";
 
 const CHAVE_TOKEN = "bigioni:admin:token";
 
@@ -38,8 +38,7 @@ interface CorForm {
 interface ProdutoForm {
   id?: string;
   referencia: string;
-  nome: string;
-  categoria: Categoria;
+  linha: string;
   couro: string;
   solado: string;
   tamanho_min: number;
@@ -51,8 +50,7 @@ interface ProdutoForm {
 
 const VAZIO: ProdutoForm = {
   referencia: "",
-  nome: "",
-  categoria: "masculino",
+  linha: "",
   couro: "",
   solado: "",
   tamanho_min: 37,
@@ -165,8 +163,7 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
     setForm({
       id: produto.id,
       referencia: produto.referencia,
-      nome: produto.nome,
-      categoria: produto.categoria,
+      linha: produto.linha,
       couro: produto.couro,
       solado: produto.solado,
       tamanho_min: produto.tamanho_min,
@@ -239,7 +236,9 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
               <p className="tabular text-xs uppercase tracking-widest text-muted-foreground">
                 Ref. {produto.referencia} {produto.ativo ? "" : "· inativo"}
               </p>
-              <p className="font-serif text-lg text-foreground">{produto.nome}</p>
+              <p className="font-serif text-lg text-foreground">
+                {[produto.couro, produto.linha].filter(Boolean).join(" · ")}
+              </p>
               <p className="tabular text-sm text-muted-foreground">
                 {moeda(produto.preco)} · {produto.cores.map((c) => c.nome).join(", ")}
               </p>
@@ -304,25 +303,14 @@ function Formulario({
           />
         </div>
         <div>
-          <Label htmlFor="nome">Nome do modelo</Label>
+          <Label htmlFor="linha">Linha</Label>
           <Input
-            id="nome"
+            id="linha"
             className="mt-1.5"
-            value={form.nome}
-            onChange={(e) => setForm({ ...form, nome: e.target.value })}
+            placeholder="Social, Casual..."
+            value={form.linha}
+            onChange={(e) => setForm({ ...form, linha: e.target.value })}
           />
-        </div>
-        <div>
-          <Label htmlFor="categoria">Categoria</Label>
-          <select
-            id="categoria"
-            className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            value={form.categoria}
-            onChange={(e) => setForm({ ...form, categoria: e.target.value as Categoria })}
-          >
-            <option value="masculino">Masculino</option>
-            <option value="feminino">Feminino</option>
-          </select>
         </div>
         <div>
           <Label htmlFor="preco">Preço por par (R$)</Label>
