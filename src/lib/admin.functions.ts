@@ -15,8 +15,7 @@ const esquemaProduto = z.object({
   token: z.string(),
   id: z.string().uuid().optional(),
   referencia: z.string().trim().min(1).max(20),
-  nome: z.string().trim().min(1).max(120),
-  categoria: z.enum(["masculino", "feminino"]),
+  linha: z.string().trim().max(60),
   couro: z.string().trim().max(60),
   solado: z.string().trim().max(60),
   tamanho_min: z.number().int().min(15).max(50),
@@ -52,8 +51,7 @@ export const salvarProduto = createServerFn({ method: "POST" })
 
     const campos = {
       referencia: data.referencia,
-      nome: data.nome,
-      categoria: data.categoria,
+      linha: data.linha,
       couro: data.couro,
       solado: data.solado,
       tamanho_min: data.tamanho_min,
