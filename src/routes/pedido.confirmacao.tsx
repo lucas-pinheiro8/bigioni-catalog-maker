@@ -5,7 +5,8 @@ import { Pagina } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { moeda, pares } from "@/lib/formato";
 import { gerarPdfPedido, nomeArquivoPedido } from "@/lib/pdf-pedido";
-import { usePedido } from "@/lib/pedido-store";
+import { usePedido, type MarcaPropria } from "@/lib/pedido-store";
+import type { DadosCliente, ItemPedido } from "@/lib/tipos";
 
 import { WHATSAPP_COMERCIAL as WHATSAPP } from "@/lib/empresa";
 
@@ -29,13 +30,28 @@ export const Route = createFileRoute("/pedido/confirmacao")({
   component: ConfirmacaoPage,
 });
 
+interface Pedido {
+  itens: ItemPedido[];
+  cliente: DadosCliente;
+  marca: MarcaPropria;
+  totalPares: number;
+  totalGeral: number;
+}
+
 function ConfirmacaoPage() {
-  const { itens, cliente, marca, totalPares, totalGeral } = usePedido();
+  const { itens, cliente, marca, totalPares, totalGeral, pronto, limparPedido } = usePedido();
+  const [pedido, setPedido] = useState<Pedido | null>(null);
   const [baixado, setBaixado] = useState(false);
   const [gerando, setGerando] = useState(false);
   const [compartilhando, setCompartilhando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [podeCompartilhar, setPodeCompartilhar] = useState(false);
+
+  // Congela o pedido nesta tela para que ele possa ser esvaziado após o envio.
+  useEffect(() => {
+    if (!pronto || pedido || itens.length === 0) return;
+    setPedido({ itens, cliente, marca, totalPares, totalGeral });
+  }, [pronto, pedido, itens, cliente, marca, totalPares, totalGeral]);
 
   useEffect(() => {
     try {
@@ -53,16 +69,17 @@ function ConfirmacaoPage() {
     }
   }, []);
 
-  async function gerarArquivo(): Promise<File> {
-    const blob = await gerarPdfPedido({ itens, cliente, marca });
-    return new File([blob], nomeArquivoPedido(cliente), { type: "application/pdf" });
+  async function gerarArquivo(atual: Pedido): Promise<File> {
+    const blob = await gerarPdfPedido({ itens: atual.itens, cliente: atual.cliente, marca: atual.marca });
+    return new File([blob], nomeArquivoPedido(atual.cliente), { type: "application/pdf" });
   }
 
   async function baixar() {
+    if (!pedido) return;
     setGerando(true);
     setErro(null);
     try {
-      const arquivo = await gerarArquivo();
+      const arquivo = await gerarArquivo(pedido);
       const url = URL.createObjectURL(arquivo);
       const link = document.createElement("a");
       link.href = url;
@@ -72,6 +89,7 @@ function ConfirmacaoPage() {
       link.remove();
       URL.revokeObjectURL(url);
       setBaixado(true);
+      limparPedido();
     } catch {
       setErro("Não foi possível gerar o PDF. Tente novamente.");
     } finally {
@@ -80,10 +98,11 @@ function ConfirmacaoPage() {
   }
 
   async function compartilhar() {
+    if (!pedido) return;
     setCompartilhando(true);
     setErro(null);
     try {
-      const arquivo = await gerarArquivo();
+      const arquivo = await gerarArquivo(pedido);
       if (!navigator.canShare?.({ files: [arquivo] })) {
         setPodeCompartilhar(false);
         return;
@@ -93,6 +112,7 @@ function ConfirmacaoPage() {
         title: "Pedido Bigioni",
         text: "Segue meu pedido em PDF.",
       });
+      limparPedido();
     } catch (e) {
       if ((e as DOMException)?.name === "AbortError") return;
       setErro("Não foi possível compartilhar o pedido. Baixe o PDF e envie manualmente.");
@@ -101,7 +121,7 @@ function ConfirmacaoPage() {
     }
   }
 
-  if (itens.length === 0) {
+  if (!pedido) {
     return (
       <Pagina>
         <div className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -119,7 +139,7 @@ function ConfirmacaoPage() {
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-serif text-3xl text-foreground sm:text-4xl">Pedido pronto</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {cliente.razaoSocial} · {pares(totalPares)} · {moeda(totalGeral)}
+          {pedido.cliente.razaoSocial} · {pares(pedido.totalPares)} · {moeda(pedido.totalGeral)}
         </p>
 
         {podeCompartilhar ? (
