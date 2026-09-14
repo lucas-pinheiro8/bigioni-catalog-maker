@@ -15,6 +15,7 @@ import { Route as PedidoIndexRouteImport } from './routes/pedido.index'
 import { Route as PedidoConfirmacaoRouteImport } from './routes/pedido.confirmacao'
 import { Route as PedidoDadosRouteImport } from './routes/pedido.dados'
 import { Route as ProdutoReferenciaRouteImport } from './routes/produto.$referencia'
+import { Route as ApiPublicBannerSplatRouteImport } from './routes/api/public/banner/$'
 import { Route as ApiPublicFotoSplatRouteImport } from './routes/api/public/foto/$'
 import { Route as ApiPublicMarcaSplatRouteImport } from './routes/api/public/marca/$'
 
@@ -48,6 +49,11 @@ const ProdutoReferenciaRoute = ProdutoReferenciaRouteImport.update({
   path: '/produto/$referencia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBannerSplatRoute = ApiPublicBannerSplatRouteImport.update({
+  id: '/api/public/banner/$',
+  path: '/api/public/banner/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFotoSplatRoute = ApiPublicFotoSplatRouteImport.update({
   id: '/api/public/foto/$',
   path: '/api/public/foto/$',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido/': typeof PedidoIndexRoute
+  '/api/public/banner/$': typeof ApiPublicBannerSplatRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
   '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido': typeof PedidoIndexRoute
+  '/api/public/banner/$': typeof ApiPublicBannerSplatRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
   '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/pedido/dados': typeof PedidoDadosRoute
   '/produto/$referencia': typeof ProdutoReferenciaRoute
   '/pedido/': typeof PedidoIndexRoute
+  '/api/public/banner/$': typeof ApiPublicBannerSplatRoute
   '/api/public/foto/$': typeof ApiPublicFotoSplatRoute
   '/api/public/marca/$': typeof ApiPublicMarcaSplatRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/pedido/dados'
     | '/produto/$referencia'
     | '/pedido/'
+    | '/api/public/banner/$'
     | '/api/public/foto/$'
     | '/api/public/marca/$'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/pedido/dados'
     | '/produto/$referencia'
     | '/pedido'
+    | '/api/public/banner/$'
     | '/api/public/foto/$'
     | '/api/public/marca/$'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/pedido/dados'
     | '/produto/$referencia'
     | '/pedido/'
+    | '/api/public/banner/$'
     | '/api/public/foto/$'
     | '/api/public/marca/$'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   PedidoDadosRoute: typeof PedidoDadosRoute
   ProdutoReferenciaRoute: typeof ProdutoReferenciaRoute
   PedidoIndexRoute: typeof PedidoIndexRoute
+  ApiPublicBannerSplatRoute: typeof ApiPublicBannerSplatRoute
   ApiPublicFotoSplatRoute: typeof ApiPublicFotoSplatRoute
   ApiPublicMarcaSplatRoute: typeof ApiPublicMarcaSplatRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoReferenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/banner/$': {
+      id: '/api/public/banner/$'
+      path: '/api/public/banner/$'
+      fullPath: '/api/public/banner/$'
+      preLoaderRoute: typeof ApiPublicBannerSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/foto/$': {
       id: '/api/public/foto/$'
       path: '/api/public/foto/$'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   PedidoDadosRoute: PedidoDadosRoute,
   ProdutoReferenciaRoute: ProdutoReferenciaRoute,
   PedidoIndexRoute: PedidoIndexRoute,
+  ApiPublicBannerSplatRoute: ApiPublicBannerSplatRoute,
   ApiPublicFotoSplatRoute: ApiPublicFotoSplatRoute,
   ApiPublicMarcaSplatRoute: ApiPublicMarcaSplatRoute,
 }
