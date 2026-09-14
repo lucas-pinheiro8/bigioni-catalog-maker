@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { Pagina } from "@/components/Layout";
+import { BannerCarrossel } from "@/components/BannerCarrossel";
 import { ProdutoCard } from "@/components/ProdutoCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listarProdutos, produtosQueryKey } from "@/lib/catalogo";
@@ -74,6 +75,7 @@ function CatalogoPage() {
 
   return (
     <Pagina>
+      <BannerCarrossel />
       <section className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="sr-only">Catálogo de atacado Bigioni</h1>
 
