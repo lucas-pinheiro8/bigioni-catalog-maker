@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Pagina } from "@/components/Layout";
+import { AdminBanners } from "@/components/AdminBanners";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -252,6 +253,8 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
           </div>
         ))}
       </div>
+
+      <AdminBanners token={token} />
     </div>
   );
 }
