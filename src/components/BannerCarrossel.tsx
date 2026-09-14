@@ -30,7 +30,7 @@ export function BannerCarrossel() {
       aria-label="Destaques"
       className="relative w-full overflow-hidden bg-[#0b0b0b]"
     >
-      <div className="relative aspect-[16/9] w-full sm:aspect-[21/8] lg:aspect-[1900/650]">
+      <div className="relative aspect-[16/7] max-h-[46vh] w-full sm:aspect-[21/7] lg:aspect-[1900/440]">
         {banners.map((banner, indice) => (
           <img
             key={banner.id}
