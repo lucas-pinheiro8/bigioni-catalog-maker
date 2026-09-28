@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,13 +19,12 @@ async function comprimirImagem(arquivo: File): Promise<string> {
     leitor.readAsDataURL(arquivo);
   });
 
-  try {
-    const imagem = await new Promise<HTMLImageElement>((resolve, reject) => {
+  const imagem = await new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => reject(new Error("Imagem inválida."));
       img.src = dataUrlOriginal;
-    });
+  });
 
     const escala = Math.min(1, LARGURA_MAXIMA / imagem.naturalWidth);
     const largura = Math.round(imagem.naturalWidth * escala);
@@ -35,19 +34,23 @@ async function comprimirImagem(arquivo: File): Promise<string> {
     canvas.width = largura;
     canvas.height = altura;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return dataUrlOriginal;
+    if (!ctx) throw new Error("Não foi possível preparar a imagem para envio.");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, largura, altura);
     ctx.drawImage(imagem, 0, 0, largura, altura);
     const comprimido = canvas.toDataURL("image/jpeg", QUALIDADE);
-    return comprimido.length < dataUrlOriginal.length ? comprimido : dataUrlOriginal;
-  } catch {
-    return dataUrlOriginal;
-  }
+    if (!comprimido.startsWith("data:image/jpeg;base64,")) {
+      throw new Error("Não foi possível compactar a imagem.");
+    }
+    return comprimido;
 }
 
 export function AdminBanners({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const [enviando, setEnviando] = useState(false);
+  const envioEmAndamento = useRef(false);
   const [ocupados, setOcupados] = useState<Record<string, boolean>>({});
+  const ocupadosRef = useRef(new Set<string>());
   const [erro, setErro] = useState<string | null>(null);
 
   const { data: banners, isLoading } = useQuery({
@@ -60,11 +63,14 @@ export function AdminBanners({ token }: { token: string }) {
   }
 
   function marcar(id: string, valor: boolean) {
+    if (valor) ocupadosRef.current.add(id);
+    else ocupadosRef.current.delete(id);
     setOcupados((atual) => ({ ...atual, [id]: valor }));
   }
 
   async function enviar(arquivos: FileList | null) {
-    if (!arquivos || arquivos.length === 0 || enviando) return;
+    if (!arquivos || arquivos.length === 0 || envioEmAndamento.current) return;
+    envioEmAndamento.current = true;
     setEnviando(true);
     setErro(null);
     try {
@@ -80,6 +86,7 @@ export function AdminBanners({ token }: { token: string }) {
           : "Não foi possível enviar a imagem. Tente novamente.",
       );
     } finally {
+      envioEmAndamento.current = false;
       setEnviando(false);
     }
   }
@@ -88,7 +95,7 @@ export function AdminBanners({ token }: { token: string }) {
     if (!banners) return;
     const alvo = banners[indice + direcao];
     const atual = banners[indice];
-    if (!alvo || !atual || ocupados[atual.id] || ocupados[alvo.id]) return;
+    if (!alvo || !atual || ocupadosRef.current.has(atual.id) || ocupadosRef.current.has(alvo.id)) return;
     marcar(atual.id, true);
     marcar(alvo.id, true);
     setErro(null);
@@ -105,7 +112,7 @@ export function AdminBanners({ token }: { token: string }) {
   }
 
   async function alternar(id: string, ativo: boolean) {
-    if (ocupados[id]) return;
+    if (ocupadosRef.current.has(id)) return;
     marcar(id, true);
     setErro(null);
     try {
@@ -119,8 +126,9 @@ export function AdminBanners({ token }: { token: string }) {
   }
 
   async function remover(id: string) {
-    if (ocupados[id]) return;
+    if (ocupadosRef.current.has(id)) return;
     if (!window.confirm("Remover esta imagem do banner?")) return;
+    if (ocupadosRef.current.has(id)) return;
     marcar(id, true);
     setErro(null);
     try {
@@ -148,9 +156,10 @@ export function AdminBanners({ token }: { token: string }) {
         <Input
           id="banner-upload"
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           multiple
           disabled={enviando}
+          aria-busy={enviando}
           className="mt-1.5"
           onChange={(e) => {
             void enviar(e.target.files);
@@ -175,6 +184,7 @@ export function AdminBanners({ token }: { token: string }) {
           return (
             <div
               key={banner.id}
+              aria-busy={ocupado}
               className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border p-3 transition-opacity ${
                 ocupado ? "opacity-60" : ""
               }`}
@@ -217,7 +227,7 @@ export function AdminBanners({ token }: { token: string }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label="Remover"
+                  aria-label={ocupado ? "Processando imagem" : "Remover"}
                   disabled={ocupado}
                   onClick={() => void remover(banner.id)}
                 >
