@@ -31,7 +31,8 @@ export const Route = createFileRoute("/pedido/dados")({
       { title: "Dados do cliente — Bigioni Atacado" },
       {
         name: "description",
-        content: "Informe razão social, CPF ou CNPJ, endereço e contato para gerar o pedido em PDF.",
+        content:
+          "Informe razão social, CPF ou CNPJ, endereço e contato para gerar o pedido em PDF.",
       },
       { property: "og:title", content: "Dados do cliente — Bigioni Atacado" },
       {
@@ -45,7 +46,8 @@ export const Route = createFileRoute("/pedido/dados")({
 
 /** Regras por campo. CPF e CNPJ são validados em conjunto (pelo menos um). */
 const REGRAS: Record<keyof DadosCliente, (valor: string, dados: DadosCliente) => string | null> = {
-  razaoSocial: (v) => (!v.trim() ? "Campo obrigatório." : !textoValido(v, 3) ? "Informe um nome válido." : null),
+  razaoSocial: (v) =>
+    !v.trim() ? "Campo obrigatório." : !textoValido(v, 3) ? "Informe um nome válido." : null,
   cpf: (v, d) => {
     if (!v.trim()) return d.cnpj.trim() ? null : "Informe CPF ou CNPJ.";
     return cpfValido(v) ? null : "CPF inválido.";
@@ -59,10 +61,12 @@ const REGRAS: Record<keyof DadosCliente, (valor: string, dados: DadosCliente) =>
   telefone: (v) =>
     !v.trim() ? "Campo obrigatório." : !telefoneValido(v) ? "Informe DDD + número válido." : null,
   cep: (v) => (!v.trim() ? "Campo obrigatório." : !cepValido(v) ? "CEP deve ter 8 dígitos." : null),
-  endereco: (v) => (!v.trim() ? "Campo obrigatório." : !textoValido(v, 3) ? "Endereço inválido." : null),
+  endereco: (v) =>
+    !v.trim() ? "Campo obrigatório." : !textoValido(v, 3) ? "Endereço inválido." : null,
   numero: (v) =>
     !v.trim() ? "Campo obrigatório." : !/^\d{1,6}$/.test(v.trim()) ? "Somente números." : null,
-  bairro: (v) => (!v.trim() ? "Campo obrigatório." : !textoValido(v, 2) ? "Bairro inválido." : null),
+  bairro: (v) =>
+    !v.trim() ? "Campo obrigatório." : !textoValido(v, 2) ? "Bairro inválido." : null,
   cidade: (v) =>
     !v.trim() ? "Campo obrigatório." : !nomeValido(v, 2) ? "Cidade não pode conter números." : null,
   uf: (v) => (!v.trim() ? "Campo obrigatório." : !ufValida(v) ? "UF inválida." : null),
@@ -231,7 +235,12 @@ function DadosPage() {
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button asChild variant="outline" type="button" className="h-12 text-base sm:h-10 sm:text-sm">
+          <Button
+            asChild
+            variant="outline"
+            type="button"
+            className="h-12 text-base sm:h-10 sm:text-sm"
+          >
             <Link to="/pedido">Voltar ao pedido</Link>
           </Button>
           <Button type="submit" className="h-12 text-base sm:h-10 sm:text-sm">

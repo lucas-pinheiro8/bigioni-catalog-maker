@@ -8,8 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { listarProdutos, produtosQueryKey } from "@/lib/catalogo";
-import { entrarAdmin, excluirProduto, salvarProduto, validarSessaoAdmin } from "@/lib/admin.functions";
+import { produtosQueryKey } from "@/lib/catalogo";
+import {
+  entrarAdmin,
+  excluirProduto,
+  listarPedidosAdmin,
+  listarProdutosAdmin,
+  salvarProduto,
+  validarSessaoAdmin,
+} from "@/lib/admin.functions";
+import { enviarImagem } from "@/lib/upload-imagem";
 import { moeda } from "@/lib/formato";
 import type { Produto } from "@/lib/tipos";
 
@@ -19,7 +27,10 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Painel administrativo — Bigioni" },
-      { name: "description", content: "Área restrita para gestão do catálogo de atacado da Bigioni." },
+      {
+        name: "description",
+        content: "Área restrita para gestão do catálogo de atacado da Bigioni.",
+      },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Painel administrativo — Bigioni" },
       { property: "og:description", content: "Área restrita da fábrica Bigioni." },
@@ -28,13 +39,9 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-interface FotoForm {
-  url?: string;
-  dataUrl?: string;
-}
 interface CorForm {
   nome: string;
-  fotos: FotoForm[];
+  fotos: string[];
 }
 interface ProdutoForm {
   id?: string;
@@ -119,15 +126,18 @@ function Login({ onEntrar }: { onEntrar: (token: string) => void }) {
     try {
       const resposta = await entrarAdmin({ data: { senha } });
       onEntrar(resposta.token);
-    } catch {
-      setErro("Senha incorreta.");
+    } catch (e) {
+      setErro(e instanceof Error && e.message ? e.message : "Senha incorreta.");
     } finally {
       setEnviando(false);
     }
   }
 
   return (
-    <form onSubmit={enviar} className="mx-auto max-w-sm rounded-xl border border-border bg-card p-6">
+    <form
+      onSubmit={enviar}
+      className="mx-auto max-w-sm rounded-xl border border-border bg-card p-6"
+    >
       <h1 className="font-serif text-2xl text-foreground">Painel administrativo</h1>
       <p className="mt-1 text-sm text-muted-foreground">Acesso restrito à equipe Bigioni.</p>
       <Label htmlFor="senha" className="mt-6 block">
@@ -136,6 +146,8 @@ function Login({ onEntrar }: { onEntrar: (token: string) => void }) {
       <Input
         id="senha"
         type="password"
+        autoComplete="current-password"
+        autoFocus
         className="mt-1.5"
         value={senha}
         onChange={(e) => setSenha(e.target.value)}
@@ -156,7 +168,7 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
 
   const { data: produtos, isLoading } = useQuery({
     queryKey: produtosQueryKey(true),
-    queryFn: () => listarProdutos(true),
+    queryFn: () => listarProdutosAdmin({ data: { token } }),
   });
 
   function editar(produto: Produto) {
@@ -171,7 +183,7 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
       tamanho_max: produto.tamanho_max,
       preco: produto.preco,
       ativo: produto.ativo,
-      cores: produto.cores.map((c) => ({ nome: c.nome, fotos: c.fotos.map((f) => ({ url: f.url })) })),
+      cores: produto.cores.map((c) => ({ nome: c.nome, fotos: c.fotos.map((f) => f.url) })),
     });
   }
 
@@ -184,7 +196,9 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
       await queryClient.invalidateQueries({ queryKey: ["produtos"] });
       setForm(null);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível salvar.");
+      const mensagem = e instanceof Error ? e.message : "Não foi possível salvar.";
+      if (mensagem.startsWith("Sessão expirada")) onSair();
+      setErro(mensagem);
     } finally {
       setSalvando(false);
     }
@@ -223,6 +237,7 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
           onSalvar={salvar}
           onCancelar={() => setForm(null)}
           salvando={salvando}
+          token={token}
         />
       ) : null}
 
@@ -255,6 +270,7 @@ function Painel({ token, onSair }: { token: string; onSair: () => void }) {
       </div>
 
       <AdminBanners token={token} />
+      <AdminPedidos token={token} />
     </div>
   );
 }
@@ -265,35 +281,51 @@ function Formulario({
   onSalvar,
   onCancelar,
   salvando,
+  token,
 }: {
   form: ProdutoForm;
-  setForm: (form: ProdutoForm) => void;
+  setForm: (atualizar: (atual: ProdutoForm | null) => ProdutoForm | null) => void;
   onSalvar: () => void;
   onCancelar: () => void;
   salvando: boolean;
+  token: string;
 }) {
+  const [enviandoFotos, setEnviandoFotos] = useState(0);
+  const [erroFoto, setErroFoto] = useState<string | null>(null);
+  const atualizar = (novo: ProdutoForm) => setForm(() => novo);
+
   async function adicionarFotos(indice: number, arquivos: FileList | null) {
-    if (!arquivos) return;
-    const lidos = await Promise.all(
-      [...arquivos].slice(0, 6).map(
-        (arquivo) =>
-          new Promise<FotoForm>((resolve, reject) => {
-            const leitor = new FileReader();
-            leitor.onload = () => resolve({ dataUrl: String(leitor.result) });
-            leitor.onerror = reject;
-            leitor.readAsDataURL(arquivo);
-          }),
-      ),
-    );
-    const cores = form.cores.map((cor, i) =>
-      i === indice ? { ...cor, fotos: [...cor.fotos, ...lidos].slice(0, 6) } : cor,
-    );
-    setForm({ ...form, cores });
+    if (!arquivos || arquivos.length === 0) return;
+    setErroFoto(null);
+    const lista = [...arquivos].slice(0, 6);
+    setEnviandoFotos((n) => n + lista.length);
+    for (const arquivo of lista) {
+      try {
+        const url = await enviarImagem(token, "produtos", arquivo, 1600);
+        // Usa a forma funcional para não perder fotos enviadas em paralelo.
+        setForm((atual) =>
+          atual
+            ? {
+                ...atual,
+                cores: atual.cores.map((cor, i) =>
+                  i === indice ? { ...cor, fotos: [...cor.fotos, url].slice(0, 6) } : cor,
+                ),
+              }
+            : atual,
+        );
+      } catch (e) {
+        setErroFoto(e instanceof Error ? e.message : "Não foi possível enviar a foto.");
+      } finally {
+        setEnviandoFotos((n) => n - 1);
+      }
+    }
   }
 
   return (
     <div className="mt-6 rounded-xl border border-border bg-card p-5">
-      <h2 className="font-serif text-xl text-foreground">{form.id ? "Editar produto" : "Novo produto"}</h2>
+      <h2 className="font-serif text-xl text-foreground">
+        {form.id ? "Editar produto" : "Novo produto"}
+      </h2>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
@@ -302,7 +334,7 @@ function Formulario({
             id="referencia"
             className="mt-1.5"
             value={form.referencia}
-            onChange={(e) => setForm({ ...form, referencia: e.target.value })}
+            onChange={(e) => atualizar({ ...form, referencia: e.target.value })}
           />
         </div>
         <div>
@@ -312,7 +344,7 @@ function Formulario({
             className="mt-1.5"
             placeholder="Social, Casual..."
             value={form.linha}
-            onChange={(e) => setForm({ ...form, linha: e.target.value })}
+            onChange={(e) => atualizar({ ...form, linha: e.target.value })}
           />
         </div>
         <div>
@@ -322,7 +354,9 @@ function Formulario({
             inputMode="decimal"
             className="mt-1.5"
             value={String(form.preco)}
-            onChange={(e) => setForm({ ...form, preco: Number(e.target.value.replace(",", ".")) || 0 })}
+            onChange={(e) =>
+              atualizar({ ...form, preco: Number(e.target.value.replace(",", ".")) || 0 })
+            }
           />
         </div>
         <div>
@@ -331,7 +365,7 @@ function Formulario({
             id="couro"
             className="mt-1.5"
             value={form.couro}
-            onChange={(e) => setForm({ ...form, couro: e.target.value })}
+            onChange={(e) => atualizar({ ...form, couro: e.target.value })}
           />
         </div>
         <div>
@@ -340,7 +374,7 @@ function Formulario({
             id="solado"
             className="mt-1.5"
             value={form.solado}
-            onChange={(e) => setForm({ ...form, solado: e.target.value })}
+            onChange={(e) => atualizar({ ...form, solado: e.target.value })}
           />
         </div>
         <div>
@@ -350,7 +384,7 @@ function Formulario({
             inputMode="numeric"
             className="mt-1.5"
             value={String(form.tamanho_min)}
-            onChange={(e) => setForm({ ...form, tamanho_min: Number(e.target.value) || 0 })}
+            onChange={(e) => atualizar({ ...form, tamanho_min: Number(e.target.value) || 0 })}
           />
         </div>
         <div>
@@ -360,14 +394,14 @@ function Formulario({
             inputMode="numeric"
             className="mt-1.5"
             value={String(form.tamanho_max)}
-            onChange={(e) => setForm({ ...form, tamanho_max: Number(e.target.value) || 0 })}
+            onChange={(e) => atualizar({ ...form, tamanho_max: Number(e.target.value) || 0 })}
           />
         </div>
         <div className="flex items-center gap-2 sm:col-span-2">
           <Checkbox
             id="ativo"
             checked={form.ativo}
-            onCheckedChange={(v) => setForm({ ...form, ativo: v === true })}
+            onCheckedChange={(v) => atualizar({ ...form, ativo: v === true })}
           />
           <Label htmlFor="ativo">Produto ativo no catálogo</Label>
         </div>
@@ -385,9 +419,11 @@ function Formulario({
                   className="mt-1.5"
                   value={cor.nome}
                   onChange={(e) =>
-                    setForm({
+                    atualizar({
                       ...form,
-                      cores: form.cores.map((c, i) => (i === indice ? { ...c, nome: e.target.value } : c)),
+                      cores: form.cores.map((c, i) =>
+                        i === indice ? { ...c, nome: e.target.value } : c,
+                      ),
                     })
                   }
                 />
@@ -396,7 +432,9 @@ function Formulario({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setForm({ ...form, cores: form.cores.filter((_, i) => i !== indice) })}
+                  onClick={() =>
+                    atualizar({ ...form, cores: form.cores.filter((_, i) => i !== indice) })
+                  }
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -407,7 +445,7 @@ function Formulario({
               {cor.fotos.map((foto, i) => (
                 <div key={i} className="relative">
                   <img
-                    src={foto.dataUrl ?? foto.url}
+                    src={foto}
                     alt={`Foto ${i + 1} da cor ${cor.nome}`}
                     className="h-16 w-16 rounded object-cover"
                   />
@@ -415,7 +453,7 @@ function Formulario({
                     type="button"
                     aria-label="Remover foto"
                     onClick={() =>
-                      setForm({
+                      atualizar({
                         ...form,
                         cores: form.cores.map((c, ci) =>
                           ci === indice ? { ...c, fotos: c.fotos.filter((_, fi) => fi !== i) } : c,
@@ -435,21 +473,32 @@ function Formulario({
               accept="image/*"
               multiple
               className="mt-3"
-              onChange={(e) => void adicionarFotos(indice, e.target.files)}
+              disabled={enviandoFotos > 0}
+              onChange={(e) => {
+                void adicionarFotos(indice, e.target.files);
+                e.target.value = "";
+              }}
             />
           </div>
         ))}
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setForm({ ...form, cores: [...form.cores, { nome: "", fotos: [] }] })}
+          onClick={() => atualizar({ ...form, cores: [...form.cores, { nome: "", fotos: [] }] })}
         >
           <Plus className="mr-2 h-4 w-4" /> Adicionar cor
         </Button>
       </div>
 
+      {enviandoFotos > 0 ? (
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Enviando {enviandoFotos} foto(s)...
+        </p>
+      ) : null}
+      {erroFoto ? <p className="mt-4 text-sm text-destructive">{erroFoto}</p> : null}
+
       <div className="mt-6 flex gap-3">
-        <Button onClick={onSalvar} disabled={salvando}>
+        <Button onClick={onSalvar} disabled={salvando || enviandoFotos > 0}>
           {salvando ? "Salvando..." : "Salvar produto"}
         </Button>
         <Button variant="ghost" onClick={onCancelar}>
@@ -457,5 +506,55 @@ function Formulario({
         </Button>
       </div>
     </div>
+  );
+}
+
+function AdminPedidos({ token }: { token: string }) {
+  const {
+    data: pedidos,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["pedidos-admin"],
+    queryFn: () => listarPedidosAdmin({ data: { token } }),
+  });
+
+  return (
+    <section className="mt-12 rounded-xl border border-border bg-card p-5">
+      <h2 className="font-serif text-2xl text-foreground">Pedidos recebidos</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Últimos 100 pedidos enviados pelo site. Clique para ver os detalhes e baixar o PDF.
+      </p>
+      <div className="mt-4 divide-y divide-border">
+        {isLoading ? <p className="py-3 text-sm text-muted-foreground">Carregando...</p> : null}
+        {error ? (
+          <p className="py-3 text-sm text-destructive">Não foi possível carregar os pedidos.</p>
+        ) : null}
+        {!isLoading && pedidos?.length === 0 ? (
+          <p className="py-3 text-sm text-muted-foreground">Nenhum pedido ainda.</p>
+        ) : null}
+        {pedidos?.map((p) => (
+          <a
+            key={p.id}
+            href={`/p/${p.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex flex-wrap items-baseline justify-between gap-2 py-3 hover:bg-secondary/50"
+          >
+            <span className="font-medium text-foreground">
+              #{p.numero} · {p.razaoSocial || "Sem razão social"}
+              {p.cidade ? <span className="text-muted-foreground"> · {p.cidade}</span> : null}
+            </span>
+            <span className="tabular text-sm text-muted-foreground">
+              {new Date(p.criadoEm).toLocaleString("pt-BR", {
+                dateStyle: "short",
+                timeStyle: "short",
+              })}{" "}
+              · {p.totalPares} pares · {moeda(p.totalValor)}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }

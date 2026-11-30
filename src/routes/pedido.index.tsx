@@ -52,17 +52,22 @@ function PedidoPage() {
   async function enviarLogo(arquivo: File | undefined) {
     if (!arquivo) return;
     setErroLogo(null);
-    if (!arquivo.type.startsWith("image/")) {
-      setErroLogo("Envie um arquivo de imagem (PNG, JPG).");
+    const tipos: Record<string, string> = {
+      "image/png": "png",
+      "image/jpeg": "jpg",
+      "image/webp": "webp",
+    };
+    const extensao = tipos[arquivo.type];
+    if (!extensao) {
+      setErroLogo("Envie a logo em PNG, JPG ou WEBP.");
       return;
     }
-    if (arquivo.size > 5 * 1024 * 1024) {
-      setErroLogo("A imagem precisa ter menos de 5 MB.");
+    if (arquivo.size > 3 * 1024 * 1024) {
+      setErroLogo("A imagem precisa ter menos de 3 MB.");
       return;
     }
     setEnviandoLogo(true);
     try {
-      const extensao = (arquivo.name.split(".").pop() ?? "png").toLowerCase().slice(0, 5);
       const caminho = `${crypto.randomUUID()}.${extensao}`;
       const { error } = await supabase.storage
         .from("marcas-clientes")
@@ -93,7 +98,10 @@ function PedidoPage() {
           <>
             <div className="mt-8 space-y-5">
               {itens.map((item) => (
-                <article key={item.chave} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+                <article
+                  key={item.chave}
+                  className="rounded-xl border border-border bg-card p-4 sm:p-5"
+                >
                   <div className="flex items-start gap-4">
                     {item.foto ? (
                       <img
@@ -111,11 +119,16 @@ function PedidoPage() {
                         {item.cor} · {item.couro}
                       </h2>
                       <p className="text-sm text-muted-foreground">
-                        {[item.linha && `Linha ${item.linha}`, item.solado && `Solado ${item.solado}`]
+                        {[
+                          item.linha && `Linha ${item.linha}`,
+                          item.solado && `Solado ${item.solado}`,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
-                      <p className="tabular mt-1 text-sm text-foreground">{moeda(item.preco)} / par</p>
+                      <p className="tabular mt-1 text-sm text-foreground">
+                        {moeda(item.preco)} / par
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -139,7 +152,9 @@ function PedidoPage() {
 
                   <div className="tabular mt-4 flex justify-between border-t border-border pt-3 text-sm">
                     <span className="text-muted-foreground">{pares(totalParesItem(item))}</span>
-                    <span className="font-semibold text-foreground">{moeda(totalValorItem(item))}</span>
+                    <span className="font-semibold text-foreground">
+                      {moeda(totalValorItem(item))}
+                    </span>
                   </div>
                 </article>
               ))}
@@ -175,7 +190,7 @@ function PedidoPage() {
                         </p>
                         <Input
                           type="file"
-                          accept="image/*"
+                          accept="image/png,image/jpeg,image/webp"
                           className="mt-2 bg-card"
                           disabled={enviandoLogo}
                           onChange={(e) => void enviarLogo(e.target.files?.[0])}
@@ -190,7 +205,9 @@ function PedidoPage() {
                             <Check className="h-4 w-4" /> {marca.logoNome || "Imagem enviada"}
                           </p>
                         ) : null}
-                        {erroLogo ? <p className="mt-2 text-sm text-destructive">{erroLogo}</p> : null}
+                        {erroLogo ? (
+                          <p className="mt-2 text-sm text-destructive">{erroLogo}</p>
+                        ) : null}
                         {avisoMarca && faltaLogo ? (
                           <p className="mt-2 text-sm text-destructive">
                             Anexe a imagem da sua marca para continuar.
@@ -225,7 +242,11 @@ function PedidoPage() {
             </section>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
-              <Button variant="ghost" onClick={limparPedido} className="h-12 text-base sm:order-1 sm:h-10 sm:text-sm">
+              <Button
+                variant="ghost"
+                onClick={limparPedido}
+                className="h-12 text-base sm:order-1 sm:h-10 sm:text-sm"
+              >
                 Excluir todos os itens do pedido
               </Button>
               <div className="flex flex-col gap-3 sm:flex-row sm:order-2">
@@ -241,7 +262,11 @@ function PedidoPage() {
                     Inserir meus dados
                   </Button>
                 ) : (
-                  <Button asChild disabled={totalPares === 0} className="h-12 text-base sm:h-10 sm:text-sm">
+                  <Button
+                    asChild
+                    disabled={totalPares === 0}
+                    className="h-12 text-base sm:h-10 sm:text-sm"
+                  >
                     <Link to="/pedido/dados">Inserir meus dados</Link>
                   </Button>
                 )}

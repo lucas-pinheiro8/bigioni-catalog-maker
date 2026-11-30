@@ -36,7 +36,9 @@ export function ProdutoCard({ produto, pares }: { produto: Produto; pares: numbe
           <span className="tabular">Ref. {produto.referencia}</span>
           {produto.linha ? <span>{produto.linha}</span> : null}
         </div>
-        <h3 className="font-serif text-lg leading-tight text-foreground">Ref. {produto.referencia}</h3>
+        <h3 className="font-serif text-lg leading-tight text-foreground">
+          Ref. {produto.referencia}
+        </h3>
         <p className="text-xs uppercase tracking-wide text-muted-foreground">
           {[produto.couro, produto.solado].filter(Boolean).join(" · ")}
         </p>

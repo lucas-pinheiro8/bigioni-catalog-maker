@@ -1,5 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DADOS_CLIENTE_VAZIO, PRECO_CAIXA_MARCA, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
+import {
+  DADOS_CLIENTE_VAZIO,
+  PRECO_CAIXA_MARCA,
+  totalParesItem,
+  totalValorItem,
+  type DadosCliente,
+  type ItemPedido,
+} from "./tipos";
 
 const CHAVE_ITENS = "bigioni:pedido:itens";
 const CHAVE_CLIENTE = "bigioni:pedido:cliente";
@@ -12,7 +19,12 @@ export interface MarcaPropria {
   logoNome: string;
 }
 
-export const MARCA_VAZIA: MarcaPropria = { ativa: false, instrucoes: "", logoUrl: "", logoNome: "" };
+export const MARCA_VAZIA: MarcaPropria = {
+  ativa: false,
+  instrucoes: "",
+  logoUrl: "",
+  logoNome: "",
+};
 
 interface PedidoContexto {
   itens: ItemPedido[];

@@ -14,7 +14,7 @@ interface LinhaCor {
   produto_fotos: LinhaFoto[];
 }
 
-interface LinhaProduto {
+export interface LinhaProduto {
   id: string;
   referencia: string;
   linha: string;
@@ -27,10 +27,10 @@ interface LinhaProduto {
   produto_cores: LinhaCor[];
 }
 
-const SELECAO =
+export const SELECAO_PRODUTO =
   "id, referencia, linha, couro, solado, tamanho_min, tamanho_max, preco, ativo, produto_cores(id, nome, ordem, produto_fotos(id, url, ordem))";
 
-function mapear(linha: LinhaProduto): Produto {
+export function mapearProduto(linha: LinhaProduto): Produto {
   return {
     id: linha.id,
     referencia: linha.referencia,
@@ -52,22 +52,24 @@ function mapear(linha: LinhaProduto): Produto {
   };
 }
 
-export async function listarProdutos(incluirInativos = false): Promise<Produto[]> {
-  let consulta = supabase.from("produtos").select(SELECAO).order("referencia");
-  if (!incluirInativos) consulta = consulta.eq("ativo", true);
-  const { data, error } = await consulta;
+export async function listarProdutos(): Promise<Produto[]> {
+  const { data, error } = await supabase
+    .from("produtos")
+    .select(SELECAO_PRODUTO)
+    .eq("ativo", true)
+    .order("referencia");
   if (error) throw error;
-  return ((data ?? []) as unknown as LinhaProduto[]).map(mapear);
+  return ((data ?? []) as unknown as LinhaProduto[]).map(mapearProduto);
 }
 
 export async function buscarProduto(referencia: string): Promise<Produto | null> {
   const { data, error } = await supabase
     .from("produtos")
-    .select(SELECAO)
+    .select(SELECAO_PRODUTO)
     .eq("referencia", referencia)
     .maybeSingle();
   if (error) throw error;
-  return data ? mapear(data as unknown as LinhaProduto) : null;
+  return data ? mapearProduto(data as unknown as LinhaProduto) : null;
 }
 
-export const produtosQueryKey = (incluirInativos = false) => ["produtos", incluirInativos] as const;
+export const produtosQueryKey = (admin = false) => ["produtos", admin] as const;

@@ -1,8 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, ShoppingBag, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import logoClaro from "@/assets/logo-bigioni-claro.png.asset.json";
-import logoEscuro from "@/assets/logo-bigioni-escuro.png.asset.json";
+import { LOGO_CLARO, LOGO_ESCURO } from "@/lib/logos";
 
 import { EMPRESA } from "@/lib/empresa";
 import { usePedido } from "@/lib/pedido-store";
@@ -24,11 +23,7 @@ export function Cabecalho() {
     <header className="sticky top-0 z-40 bg-[#0b0b0b] text-[#f3ece2] shadow-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="flex items-center gap-3">
-          <img
-            src={logoClaro.url}
-            alt="Bigioni — calçados de couro"
-            className="h-10 w-auto sm:h-12"
-          />
+          <img src={LOGO_CLARO} alt="Bigioni — calçados de couro" className="h-10 w-auto sm:h-12" />
 
           <span className="sr-only">Bigioni</span>
         </Link>
@@ -93,7 +88,7 @@ export function Rodape() {
   return (
     <footer className="mt-16 border-t border-border bg-secondary/60">
       <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">
-        <img src={logoEscuro.url} alt="Bigioni" className="h-8 w-auto" />
+        <img src={LOGO_ESCURO} alt="Bigioni" className="h-8 w-auto" />
 
         <p className="mt-4 font-medium text-foreground">{EMPRESA.razaoSocial}</p>
         <p className="tabular mt-1">CNPJ {EMPRESA.cnpj}</p>
@@ -103,10 +98,9 @@ export function Rodape() {
         <p>
           {EMPRESA.cidade} · CEP {EMPRESA.cep}
         </p>
-        <p className="mt-1">{EMPRESA.telefone} · {EMPRESA.email}</p>
-        <Link to="/admin" className="mt-4 inline-block text-xs underline-offset-4 hover:underline">
-          Área administrativa
-        </Link>
+        <p className="mt-1">
+          {EMPRESA.telefone} · {EMPRESA.email}
+        </p>
       </div>
     </footer>
   );

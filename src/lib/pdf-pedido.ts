@@ -1,8 +1,14 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { moeda, dataHoje } from "./formato";
-import { PRECO_CAIXA_MARCA, totalParesItem, totalValorItem, type DadosCliente, type ItemPedido } from "./tipos";
+import {
+  PRECO_CAIXA_MARCA,
+  totalParesItem,
+  totalValorItem,
+  type DadosCliente,
+  type ItemPedido,
+} from "./tipos";
 import type { MarcaPropria } from "./pedido-store";
-import logo from "@/assets/logo-bigioni-escuro.png.asset.json";
+import { LOGO_ESCURO } from "./logos";
 
 const LARGURA = 842;
 const ALTURA = 595;
@@ -16,6 +22,8 @@ interface Contexto {
   itens: ItemPedido[];
   cliente: DadosCliente;
   marca: MarcaPropria;
+  numero?: number | undefined;
+  data?: Date | undefined;
 }
 
 function tamanhosUsados(itens: ItemPedido[]): number[] {
@@ -81,14 +89,20 @@ function urlAbsoluta(caminho: string): string {
   return `${origem}${caminho}`;
 }
 
-export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promise<Blob> {
+export async function gerarPdfPedido({
+  itens,
+  cliente,
+  marca,
+  numero,
+  data,
+}: Contexto): Promise<Blob> {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const negrito = await doc.embedFont(StandardFonts.HelveticaBold);
 
   let imagemLogo = null;
   try {
-    const resposta = await fetch(logo.url);
+    const resposta = await fetch(LOGO_ESCURO);
     if (resposta.ok) imagemLogo = await doc.embedPng(await resposta.arrayBuffer());
   } catch {
     imagemLogo = null;
@@ -137,8 +151,16 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     } else {
       texto(page, "BIGIONI", MARGEM, y - 26, negrito, 22);
     }
-    direita(page, "PEDIDO DE COMPRA", LARGURA - MARGEM, y - 24, negrito, 15);
-    direita(page, `Data: ${dataHoje()}`, LARGURA - MARGEM, y - 46, negrito, 14);
+    direita(
+      page,
+      numero ? `PEDIDO DE COMPRA Nº ${numero}` : "PEDIDO DE COMPRA",
+      LARGURA - MARGEM,
+      y - 24,
+      negrito,
+      15,
+    );
+    const dataTexto = data ? data.toLocaleDateString("pt-BR") : dataHoje();
+    direita(page, `Data: ${dataTexto}`, LARGURA - MARGEM, y - 46, negrito, 14);
     y -= 68;
     page.drawLine({
       start: { x: MARGEM, y },
@@ -212,7 +234,13 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
     linha2,
     420,
   );
-  campo("CIDADE/UF:", `${cliente.cidade}${cliente.uf ? ` / ${cliente.uf}` : ""}`, MARGEM + 440, linha2, 180);
+  campo(
+    "CIDADE/UF:",
+    `${cliente.cidade}${cliente.uf ? ` / ${cliente.uf}` : ""}`,
+    MARGEM + 440,
+    linha2,
+    180,
+  );
   campo("CEP:", cliente.cep, MARGEM + 640, linha2, 130);
   campo("TELEFONE:", cliente.telefone, MARGEM + 8, linha3, 200);
   campo("E-MAIL:", cliente.email, MARGEM + 220, linha3, 300);
@@ -258,7 +286,8 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
       const conteudo = cortar(celula.texto, regular, 8, coluna.largura - 6);
       const baseY = y - 11.5;
       if (celula.alinhamento === "esq") texto(page, conteudo, x + 4, baseY, regular, 8);
-      else if (celula.alinhamento === "dir") direita(page, conteudo, x + coluna.largura - 4, baseY, regular, 8);
+      else if (celula.alinhamento === "dir")
+        direita(page, conteudo, x + coluna.largura - 4, baseY, regular, 8);
       else centralizado(page, conteudo, x + coluna.largura / 2, baseY, regular, 8);
       x += coluna.largura;
     });
@@ -287,7 +316,14 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
       borderWidth: 0.4,
     });
     texto(page, "CAIXA COM MARCA DO CLIENTE", MARGEM + 6, y - 11.5, regular, 8);
-    centralizado(page, String(totalPares), inicioFinaisLinha + finais[0]!.largura / 2, y - 11.5, regular, 8);
+    centralizado(
+      page,
+      String(totalPares),
+      inicioFinaisLinha + finais[0]!.largura / 2,
+      y - 11.5,
+      regular,
+      8,
+    );
     direita(
       page,
       moeda(PRECO_CAIXA_MARCA),
@@ -313,7 +349,14 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   });
   const inicioFinais = MARGEM + larguraTabela - larguraFinais;
   texto(page, "TOTAL DO PEDIDO", MARGEM + 6, y - 11.5, negrito, 8);
-  centralizado(page, String(totalPares), inicioFinais + finais[0]!.largura / 2, y - 11.5, negrito, 8);
+  centralizado(
+    page,
+    String(totalPares),
+    inicioFinais + finais[0]!.largura / 2,
+    y - 11.5,
+    negrito,
+    8,
+  );
   direita(page, moeda(totalValor), MARGEM + larguraTabela - 4, y - 11.5, negrito, 8);
   y -= alturaLinha + 18;
 
@@ -390,7 +433,7 @@ export async function gerarPdfPedido({ itens, cliente, marca }: Contexto): Promi
   return new Blob([bytes as unknown as ArrayBuffer], { type: "application/pdf" });
 }
 
-export function nomeArquivoPedido(cliente: DadosCliente): string {
+export function nomeArquivoPedido(cliente: DadosCliente, numero?: number): string {
   const base = (cliente.razaoSocial || "cliente")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -398,5 +441,5 @@ export function nomeArquivoPedido(cliente: DadosCliente): string {
     .replace(/^-|-$/g, "")
     .toLowerCase();
   const data = new Date().toISOString().slice(0, 10);
-  return `pedido-bigioni-${base}-${data}.pdf`;
+  return `pedido-bigioni-${numero ? `${numero}-` : ""}${base}-${data}.pdf`;
 }

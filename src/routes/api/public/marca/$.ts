@@ -8,7 +8,9 @@ export const Route = createFileRoute("/api/public/marca/$")({
         if (!caminho || caminho.includes("..")) return new Response("Not found", { status: 404 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.storage.from("marcas-clientes").download(caminho);
+        const { data, error } = await supabaseAdmin.storage
+          .from("marcas-clientes")
+          .download(caminho);
         if (error || !data) return new Response("Not found", { status: 404 });
 
         return new Response(await data.arrayBuffer(), {

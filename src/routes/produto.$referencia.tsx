@@ -104,7 +104,9 @@ function ProdutoPage() {
       quantidades,
     });
     setQuantidades({});
-    toast.success(`${totalPares} ${totalPares === 1 ? "par adicionado" : "pares adicionados"} ao pedido.`);
+    toast.success(
+      `${totalPares} ${totalPares === 1 ? "par adicionado" : "pares adicionados"} ao pedido.`,
+    );
     if (irParaPedido) navigate({ to: "/pedido" });
   };
 
@@ -244,10 +246,19 @@ function ProdutoPage() {
             </div>
 
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-2">
-              <Button size="lg" className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm" onClick={() => adicionar(false)}>
+              <Button
+                size="lg"
+                className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm"
+                onClick={() => adicionar(false)}
+              >
                 Adicionar ao pedido
               </Button>
-              <Button size="lg" variant="outline" className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm" onClick={() => adicionar(true)}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-14 w-full flex-1 text-base sm:h-11 sm:w-auto sm:text-sm"
+                onClick={() => adicionar(true)}
+              >
                 Adicionar e ver pedido
               </Button>
             </div>
